@@ -70,7 +70,7 @@ phora update tropos --fast-forward --prune
 
 ## Live Tropos or Gestalt edits
 
-`phora.local.toml` carries commented overrides that point a source at a working tree instead of the pin (`[sources.tropos]`, `[sources.gestalt]`). Uncomment, `phora sync --prune`, and comment again followed by `phora sync --prune` to return to the pin.
+Override the source in `phora.local.toml` to point at a working tree instead of the pin, as `~/dotfiles/docs/phora.md` shows for Tropos. Remove the override and run `phora sync --prune` to return to the pin.
 
 ## Troubleshooting
 
