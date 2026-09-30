@@ -15,7 +15,7 @@ henia:
 
 <!-- Generated from skills/dotfiles/SKILL.md by henia build; edit the canonical source. -->
 
-`~/dotfiles` deploys with [phora](https://github.com/srnnkls/phora). The deployment model, the division of work between Tropos, Phora and Henia, and the Scrut checks live in `~/dotfiles/docs/phora.md` and `~/dotfiles/README.md`. Read them before changing mappings; this skill covers the day-to-day workflow only.
+`~/dotfiles` deploys with [phora](https://github.com/srnnkls/phora). The deployment model and the Scrut checks live in `~/dotfiles/README.md`, `phora.toml` and `tests/scrut/`. Read them before changing mappings; this skill covers the day-to-day workflow only.
 
 ## Configuration split
 
@@ -68,9 +68,17 @@ Syncs build the locked Tropos commit. Move the pin explicitly:
 phora update tropos --fast-forward --prune
 ```
 
-## Live Tropos or Gestalt edits
+## Live Tropos edits
 
-Override the source in `phora.local.toml` to point at a working tree instead of the pin, as `~/dotfiles/docs/phora.md` shows for Tropos. Remove the override and run `phora sync --prune` to return to the pin.
+Point the source at a working tree in `phora.local.toml`:
+
+```toml
+[sources.tropos]
+path = "~/projects/tropos"
+deploy = "link"
+```
+
+Remove the override and run `phora sync --prune` to return to the pin. A dotfiles override cannot replace a Tropos dependency such as Gestalt.
 
 ## Troubleshooting
 
