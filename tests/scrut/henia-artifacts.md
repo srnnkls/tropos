@@ -46,7 +46,7 @@ The catalog names every dynamic skill.
 
 ```scrut
 $ sed -n 's/^- `\([a-z-]*\)`:.*/\1/p' out/claude/skills/henia/SKILL.md | paste -sd' ' -
-adversarial bash doc dotfiles peer ponytail scrut skill strict-tdd test workstation
+adversarial bash doc peer ponytail scrut skill strict-tdd test
 ```
 
 Skill frontmatter carries only the fields each harness reads.
