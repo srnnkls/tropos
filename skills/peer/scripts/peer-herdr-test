@@ -224,6 +224,9 @@ grep -qF 'sandbox-exec -f' "$tmp/launchers.reviewer" \
   && grep -qF "$tmp/.tropos/peer/subject/$run_id/reviewer-sandbox" "$tmp/launchers.reviewer"
 check 'a pane reviewer launches behind a profile that opens only its stage directory' $?
 
+grep -qE 'enabled[\\"]*:false' "$tmp/launchers.reviewer"
+check 'a pane claude reviewer runs its shell under the reviewer profile alone' $?
+
 fanout_one() {  # STAGE ROLE EXTRA-ENV...
   local stage=$1 role=$2; shift 2
   local dir; dir=$("$PEER" path subject "$stage" --run "$run_id" -C "$tmp")
@@ -234,6 +237,9 @@ fanout_one() {  # STAGE ROLE EXTRA-ENV...
 fanout_one tester-sandbox tester HERDR_LAUNCHER_DUMP="$tmp/launchers.tester" >/dev/null
 ! grep -qF 'sandbox-exec' "$tmp/launchers.tester"
 check 'a pane tester keeps write access to its work tree' $?
+
+grep -qF 'claude' "$tmp/launchers.tester" && ! grep -qE 'enabled[\\"]*:false' "$tmp/launchers.tester"
+check 'a pane claude tester keeps its own sandbox settings' $?
 
 # --- a pane that produces no report is not an ok row ------------------------------------
 started=$SECONDS
