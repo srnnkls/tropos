@@ -11,6 +11,10 @@ run = "scripts/composition"
 description = "Prepare this tree with Phora, compile every harness with Henia, and check the artifacts"
 run = "scrut test tests/scrut/henia-artifacts.md"
 
+[tasks.test-rules]
+description = "Evaluate hook payloads against the FAS rules"
+run = "scrut test tests/scrut/fas-rules.md"
+
 [tasks.test-workflow-contracts]
 description = "Validate workflow ownership and peer interfaces"
 run = """
