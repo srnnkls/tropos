@@ -1,18 +1,24 @@
-amends "package://github.com/jdx/hk/releases/download/v2.6.0/hk@2.6.0#/Config.pkl"
+amends "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Config.pkl"
+import ".loqui/hk/gate.pkl"
 
-local linters = new Mapping<String, Step> {
-  ["henia-lint"] {
-    glob = List("skills/**", "agents/**", "instructions/**", "henia.toml", "henia.lock")
-    check = "henia lint"
-  }
-}
+// Git exports GIT_DIR and friends to hooks; henia runs git and phora.
+local unsetGit = "unset $(git rev-parse --local-env-vars); "
 
 hooks {
-  ["pre-commit"] {
-    stash = "none"
-    steps = linters
-  }
-  ["check"] {
-    steps = linters
-  }
+  ...gate.standard(
+    new Mapping<String, Step> {
+      ["henia-lint"] {
+        glob = List("skills/**", "agents/**", "instructions/**", "henia.toml", "henia.lock")
+        check = unsetGit + "henia lint"
+      }
+    },
+    new Mapping<String, Step> {
+      ["henia-slots"] {
+        glob = List("skills/*/SKILL.md", "henia.toml", "henia.lock", "scripts/composition")
+        check = unsetGit + "scripts/composition --check"
+      }
+    },
+    new Mapping<String, Step> {}
+  )
+  ...gate.postCheckout
 }

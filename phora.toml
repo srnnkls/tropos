@@ -1,4 +1,5 @@
 # Canonical artifacts and their dependency layout, offered to consumers.
+
 [sources.prompting-opus]
 url = "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5.md"
 
@@ -14,9 +15,24 @@ url = "https://developers.openai.com/api/docs/guides/prompt-engineering.md"
 [sources.prompting-openai-latest-model]
 url = "https://developers.openai.com/api/docs/guides/latest-model.md"
 
+[sources.loqui-common]
+repo = "srnnkls/loqui"
+root = "blueprints/common"
+rev = "ecd027b20a814f1102991a823cbd940884fa901c"
+
 [targets.prompting]
 path = "resources/prompting"
 sources = ["prompting-opus", "prompting-sonnet", "prompting-openai", "prompting-openai-prompt-engineering", "prompting-openai-latest-model"]
+
+[targets.loqui]
+path = "."
+
+[targets.loqui.sources.loqui-common]
+collapse = false
+take = [
+  { "gate.pkl" = ".loqui/hk/gate.pkl" },
+  { "mise.toml" = ".config/mise/conf.d/loqui.toml" },
+]
 
 [offers.default]
 include = ["skills/**", "agents/**", "instructions/**", "rules/fas/**", "henia.toml", "henia.lock", ".henia/harnesses/**", ".henia/components/**", "phora.toml"]

@@ -13,6 +13,9 @@ slots --check > /dev/null || {
 	slots --check >&2
 	exit 1
 }
+if [[ ${1-} == --check ]]; then
+	exit 0
+fi
 resolution=$(slots --json)
 render() {
 	jq -r --arg root "$root/" --argjson repositories "$repositories" '
