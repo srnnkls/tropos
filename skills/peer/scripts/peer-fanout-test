@@ -171,6 +171,18 @@ want_boundary() {  # NAME HARNESS EXTRA-ARGS...
 want_boundary 'a pi reviewer is told its work tree is read-only'     pi --provider stubprov --model good-model
 want_boundary 'a claude reviewer is told its work tree is read-only' claude --model stub-model
 
+# --- Claude's own Bash sandbox cannot nest inside the reviewer profile ------------------
+claude_sandbox_off='{"sandbox":{"enabled":false}}'
+grep -qxF -- "$claude_sandbox_off" "$tmp/argv.claude" \
+  && printf 'ok    a claude reviewer runs its shell under the reviewer profile alone\n' \
+  || { printf 'FAIL  a claude reviewer runs its shell under the reviewer profile alone: no %s\n' "$claude_sandbox_off"; (( fails++ )); }
+
+ARGV_DUMP="$tmp/argv.claude.tester" PEER_REGISTRY="$tmp/registry.yaml" PATH="$tmp/bin:$PATH" \
+  "$PEER" claude -o "$boundary_dir/claude-tester.yaml" --agent tester --cap 30 --model stub-model 'ping' >/dev/null 2>&1
+[[ -s "$tmp/argv.claude.tester" ]] && ! grep -qxF -- "$claude_sandbox_off" "$tmp/argv.claude.tester" \
+  && printf 'ok    a claude tester keeps its own sandbox settings\n' \
+  || { printf 'FAIL  a claude tester keeps its own sandbox settings\n'; (( fails++ )); }
+
 # --- the sandbox, not the prompt, is what holds a reviewer off the work tree ------------
 probe_dir=$("$PEER" path fanout sandbox --run "$fanout_run" -C "$tmp")
 probe_run() {  # ROLE-ARGS...
