@@ -36,9 +36,11 @@ take = [
 
 [offers.default]
 include = ["skills/**", "agents/**", "instructions/**", "rules/fas/**", "henia.toml", "henia.lock", ".henia/harnesses/**", ".henia/components/**", "phora.toml"]
+targets = ["prompting"]
 
 [offers.library]
 include = ["skills/**", "henia.toml", "henia.lock", ".henia/harnesses/**", ".henia/components/**"]
+targets = ["prompting"]
 
 [offers.fas]
 root = "rules/fas"
