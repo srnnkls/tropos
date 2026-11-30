@@ -389,7 +389,7 @@ _peer_herdr_dispatch() {
       [[ "$pi_thinking" == true ]] && cmd+=( --thinking "$effort" ) ;;
     claude)
       cmd=( claude --permission-mode dontAsk --tools "$claude_tools" \
-            --allowedTools "$claude_tools" --effort "$effort" )
+            --allowedTools "$claude_tools" --effort "$effort" "${claude_sandbox[@]}" )
       [[ -n "$model" ]] && cmd+=( --model "$model" )
       [[ -n "$claude_role_body" ]] && cmd+=( --append-system-prompt "$claude_role_body" ) ;;
   esac
@@ -936,6 +936,7 @@ esac
 sandbox=read-only; attempts=2
 pi_tools=( --tools read,grep,find,ls )
 claude_tools=Read,Grep,Glob
+claude_sandbox=()
 sandbox_wrap=()
 if [[ "$execution_role" == tester || "$execution_role" == implementer ]]; then
   sandbox=workspace-write; attempts=1
@@ -949,6 +950,9 @@ elif [[ "$harness" != codex ]]; then
   sandbox_wrap=( sandbox-exec -p "$(_peer_readonly_profile "$workdir")" )
   pi_tools=( --tools read,bash,grep,find,ls )
   claude_tools=Read,Grep,Glob,Bash
+  # Claude's own Bash sandbox cannot nest inside this profile (sandbox_apply: Operation not
+  # permitted), and a project's settings may enable it; the profile alone holds the shell.
+  claude_sandbox=( --settings '{"sandbox":{"enabled":false}}' )
 fi
 
 codex_role_config=""; pi_role_body=""; claude_role_body=""
@@ -1036,7 +1040,7 @@ for (( attempt=1; attempt<=attempts; attempt++ )); do
     c=( -p --output-format stream-json --include-partial-messages --verbose \
         --no-session-persistence \
         --permission-mode dontAsk --tools "$claude_tools" --allowedTools "$claude_tools" \
-        --effort "$effort" )
+        --effort "$effort" "${claude_sandbox[@]}" )
     [[ -n "$model" ]] && c+=( --model "$model" )
     [[ -n "$claude_role_body" ]] && c+=( --append-system-prompt "$claude_role_body" )
     python3 -c "$SESSION_EXEC" "$workdir" "${sandbox_wrap[@]}" claude "${c[@]}" "${claude_prompt[@]}" \
