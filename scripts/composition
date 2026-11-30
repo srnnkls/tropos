@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# Git exports GIT_DIR and its kin to hooks; left set, henia and phora act on that repository from wherever they run.
+mapfile -t git_locals < <(git rev-parse --local-env-vars) && unset "${git_locals[@]}"
 root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 cd "$root"
 empty=$(mktemp -d)
