@@ -16,7 +16,7 @@ henia:
           default_prompt: Use $memex for the requested lookup.
 ---
 
-::::head
+:::head
 All history goes through memex; never read session transcripts or native history stores directly. Search output uses `--format toon`. Update notices on stderr are not a cue to run `memex update`.
 
 Queries are tantivy (Lucene) syntax: double-quote terms holding `-` or `:` (`memex search 'cmw reset "--dry-run"'`); a query starting with `-` goes after `--`.
@@ -42,7 +42,7 @@ Budget: one query for a lookup, 2–3 distinct views for an ambiguous one, two r
 | Analogous work | Same mechanism, not shared topic words |
 
 Answers separate user statements, assistant proposals and demonstrated results, cite session IDs, and say "searched X, Y; not found" rather than claiming absence.
-::::
+:::
 
 ## Refine
 

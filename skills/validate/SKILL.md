@@ -30,8 +30,8 @@ Uncommitted:
 | Pattern | Route | Action |
 |---|---|---|
 | Contains "hook" or path to hooks file | Hooks | Invoke the `hooks-test` skill with `$ARGUMENTS` on Claude Code with `hooks-test` installed; otherwise the menu fallback |
-| Contains "completion", "done", or "verify" | Completion | Invoke `$implement` with `verify` |
-| Contains "test" or "tdd" | TDD | Invoke `$test` |
+| Contains "completion", "done", or "verify" | Completion | Invoke :$implement with `verify` |
+| Contains "test" or "tdd" | TDD | Invoke :$test |
 | No argument | Menu fallback | See below |
 :::
 

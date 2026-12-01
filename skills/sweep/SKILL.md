@@ -26,7 +26,7 @@ henia:
         command: echo "${HERDR_PANE_ID:-none}"
 ---
 
-::::head{context slots="sweep.state"}
+:::head{context slots="sweep.state"}
 Sweep each project named in the arguments, else every project with a herdr agent. A project root is the main checkout of the repository holding an agent's directory, else the directory.
 
 ## 1. Inventory
@@ -81,7 +81,7 @@ After the handoff is written:
 ## 5. Report
 
 One line per project: handoff path, open items, agents closed, worktrees and branches removed. List every command that failed with its error.
-::::
+:::
 
 ## Slots
 
