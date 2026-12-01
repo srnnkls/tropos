@@ -15,8 +15,8 @@ body:
   kind: text
 ---
 ```
-Header: {{.header}}
-Question: {{.question}}
-multiSelect: {{if .multi}}true{{else}}false{{end}}
+Header: {{ header }}
+Question: {{ question }}
+multiSelect: {% if multi %}true{% else %}false{% endif %}
 Options:
-{{.body}}```
+{{ body }}```

@@ -45,7 +45,7 @@ default = "dynamic"
 hybrid = ["clarify", "code", "continue", "debate", "dispatch", "git", "implement", "herdr", "issue", "loop", "loqui", "memex", "pr", "review", "rsb", "scope", "sweep", "tfcp", "tfcprr", "validate"]
 
 [harness.pi.references]
-skill = "/skill:{{.Name}}"
+skill = "/skill:{{ name }}"
 
 [harness.omp]
 artifacts = ["skills", "agents"]
@@ -58,7 +58,7 @@ default = "dynamic"
 hybrid = ["clarify", "code", "continue", "debate", "dispatch", "git", "implement", "herdr", "issue", "loop", "loqui", "memex", "pr", "review", "rsb", "scope", "sweep", "tfcp", "tfcprr", "validate"]
 
 [harness.omp.references]
-skill = "/skill:{{.Name}}"
+skill = "/skill:{{ name }}"
 
 [harness.claude.agents]
 profile = "claude-agent"
