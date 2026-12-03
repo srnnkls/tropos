@@ -8,5 +8,5 @@ attributes:
 body:
   kind: none
 ---
-# {{.title}}
+# {{ title }}
 

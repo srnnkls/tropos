@@ -5,5 +5,5 @@ controls = ["auto_invoke"]
 consume = ["tools"]
 
 [computed]
-"allowed-tools" = '(input.tools ?? input["allowed-tools"]) == nil ? nil : toolNames(input.tools ?? input["allowed-tools"], ctx.tools)'
-"disable-model-invocation" = 'settings.auto_invoke == nil ? nil : not settings.auto_invoke'
+"allowed-tools" = 'toolNames(input.tools | default(input["allowed-tools"]), ctx.tools) if input.tools is defined or input["allowed-tools"] is defined else none'
+"disable-model-invocation" = 'not settings.auto_invoke if settings.auto_invoke is defined else none'

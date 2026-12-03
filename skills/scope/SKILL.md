@@ -113,7 +113,7 @@ Run [guided] steps only under Guided and when their heading's condition holds; o
 
 ### Step 0: Native Plan Context
 
-If `/plan` ran earlier in the session or the user references a plan, seed from it: goal → Scope; approach → Integration / Architecture; open questions → priority targets in Step 3.
+If :/plan ran earlier in the session or the user references a plan, seed from it: goal → Scope; approach → Integration / Architecture; open questions → priority targets in Step 3.
 
 ### Step 1: Research
 
@@ -211,7 +211,7 @@ If the input contains code blocks: extract and stage them, ask via multiSelect w
 
 ### Step 3.7: Configure Scope Reviewers
 
-Required for every issue type. Select reviewers per [reviewer selection](../review/SKILL.md#reviewer-selection), with `--reviewers` passed to `$scope`. Persist only the resolved selection and effort in `validation.yaml.review_config`, never routing metadata.
+Required for every issue type. Select reviewers per [reviewer selection](../review/SKILL.md#reviewer-selection), with `--reviewers` passed to :$scope. Persist only the resolved selection and effort in `validation.yaml.review_config`, never routing metadata.
 
 ### Step 4: Create Directory and Documents
 
@@ -288,7 +288,7 @@ Ask "ready to implement or revise?"
 
 ### Step 8: Review Gate (Mandatory)
 
-Run [review](reference/review.md) on the scope until `review_gate.status: passed`. Dispatch the reviewers from `validation.yaml.review_config` using the unified host matrix and prompt-file contract. Before each run, revalidate host compatibility and peer effort against the live registry; on incompatibility, stop for explicit config editing. Dispatch and auth contracts: `$review`, `$peer`. Apply the [canonical review result gate](../review/reference/harnesses.md#results).
+Run [review](reference/review.md) on the scope until `review_gate.status: passed`. Dispatch the reviewers from `validation.yaml.review_config` using the unified host matrix and prompt-file contract. Before each run, revalidate host compatibility and peer effort against the live registry; on incompatibility, stop for explicit config editing. Dispatch and auth contracts: :$review, :$peer. Apply the [canonical review result gate](../review/reference/harnesses.md#results).
 
 `implement`/`loop` refuse a scope that fails `henia lint` or whose `review_gate.status` is absent or `failed` (`implement/operations/execute.md` Step 2).
 
@@ -303,5 +303,5 @@ Run [review](reference/review.md) on the scope until `review_gate.status: passed
 - `clarify` — resolve ambiguities in scope context
 - `implement` — execute tasks from a scope
 - `continue` — resume from a checkpoint
-- `review` — routes scope targets to `$scope` with `review`
+- `review` — routes scope targets to :$scope with `review`
 :::

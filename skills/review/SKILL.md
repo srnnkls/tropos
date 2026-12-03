@@ -52,13 +52,13 @@ Pre-parse `--reviewers <aliases>` and pass it to downstream review operations.
 
 | Target | Action |
 |---|---|
-| PR number, `#N`, or GitHub PR URL | Invoke `$pr` with `review <target>` |
-| Commit SHA | Invoke `$code` with `review --rev <sha>` |
+| PR number, `#N`, or GitHub PR URL | Invoke :$pr with `review <target>` |
+| Commit SHA | Invoke :$code with `review --rev <sha>` |
 | `--final <scope>` | Standalone holistic scope review |
-| Scope path/name | Invoke `$scope` with `review <name>` |
+| Scope path/name | Invoke :$scope with `review <name>` |
 | `--structural` | Structural review of `<target>` from its definition-level diff and the changed symbols' callers |
 | `--test-audit [path]` or test path | [operations/test-audit.md](operations/test-audit.md), explicit or changed tests only |
-| Existing file path | Invoke `$code` with `review --path <path>` |
+| Existing file path | Invoke :$code with `review --path <path>` |
 | Missing | Ask for PR, commit, diff, path, scope, structural, or test target |
 :::
 
@@ -112,4 +112,4 @@ Create directories through [`peer path`](../peer/SKILL.md#report-layout).
 
 ## Synthesis and Landing
 
-Synthesize per [review synthesis](reference/synthesis.md). Land admitted findings through `$tfcp`; close PR threads through `$tfcprr`.
+Synthesize per [review synthesis](reference/synthesis.md). Land admitted findings through :$tfcp; close PR threads through :$tfcprr.

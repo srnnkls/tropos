@@ -43,7 +43,7 @@ metadata:
 
 Focus: $ARGUMENTS
 
-`$loop` authorizes strict delegated implementation; the orchestrator authors no tests or production code.
+:$loop authorizes strict delegated implementation; the orchestrator authors no tests or production code.
 
 1. Read matching scopes and their `tasks.yaml`; gate each selected scope per [execute.md](../implement/operations/execute.md#1-load-and-gate-the-scope).
 2. Run [operations/iterate.md](operations/iterate.md) once per dependency batch.

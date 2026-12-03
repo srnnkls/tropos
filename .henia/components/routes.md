@@ -13,9 +13,9 @@ body:
 ---
 ## Routes
 
-{{if .ordered}}Apply the first row that matches `$ARGUMENTS`:
+{% if ordered %}Apply the first row that matches `$ARGUMENTS`:
 
-{{end}}::body
-{{if .protocol}}{{$p := "../dispatch/protocol.md"}}{{if eq .name "dispatch"}}{{$p = "protocol.md"}}{{end}}
-> **Protocol:** [{{$p}}]({{$p}})
-{{end}}
+{% endif %}::body
+{% if protocol %}{% set protocol_path = "protocol.md" if name == "dispatch" else "../dispatch/protocol.md" %}
+> **Protocol:** [{{ protocol_path }}]({{ protocol_path }})
+{% endif %}

@@ -39,7 +39,7 @@ henia:
 # Strict Implementation
 
 :::instruction{priority=high}
-Enter only on the user's explicit `$implement` or a route the user selected; ordinary requests never enter. Never downgrade an explicit task to current-agent authoring.
+Enter only on the user's explicit :$implement or a route the user selected; ordinary requests never enter. Never downgrade an explicit task to current-agent authoring.
 
 The orchestrator coordinates and verifies. Fresh subagents write tests and production code. Every task runs RED → GREEN → review, with no pre-implementation test-review phase.
 :::
@@ -87,7 +87,7 @@ Follow [execute.md](operations/execute.md). Within a phase, dispatch serially on
 
 ## Failure and Recovery
 
-Follow [execute.md](operations/execute.md#recovery-rules); a user-issued `$continue` authorizes redispatch of the exact recorded wave. Reviewer failures: [result-eligibility gate](../review/reference/harnesses.md#results).
+Follow [execute.md](operations/execute.md#recovery-rules); a user-issued :$continue authorizes redispatch of the exact recorded wave. Reviewer failures: [result-eligibility gate](../review/reference/harnesses.md#results).
 
 ## Stop Condition
 

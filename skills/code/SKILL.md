@@ -42,9 +42,9 @@ Code orientation, language guidance, and review roles for explicit workflows.
 :::routes
 | Argument | Action |
 |---|---|
-| `implement <target>` | Invoke `$implement` with `<target>` and code context |
-| `review <target>` | Invoke `$review` with `<target>` and code review roles |
-| `test <target>` | Invoke `$test` with `<target>` and local test conventions |
+| `implement <target>` | Invoke :$implement with `<target>` and code context |
+| `review <target>` | Invoke :$review with `<target>` and code review roles |
+| `test <target>` | Invoke :$test with `<target>` and local test conventions |
 | Missing | Ask which explicit operation to run |
 
 No operation is inferred from an ordinary task outside explicit skill invocation.
@@ -67,7 +67,7 @@ No operation is inferred from an ordinary task outside explicit skill invocation
 
 - Orient per [AGENTS.md](../../instructions/AGENTS.md#tools-and-context). Query callers, callees, or references only for a changed symbol whose immediate relationship is unresolved.
 - Before writing source, apply the `code.conformance` providers. Read each `code.style` provider once and only the topic files the change needs.
-- Execute directly unless explicit `$implement` activated the strict delegated pipeline.
+- Execute directly unless explicit :$implement activated the strict delegated pipeline.
 
 ## Conformance
 

@@ -1,5 +1,19 @@
 artifacts = ["skills"]
 
+[package]
+artifacts = ["skills", "agents"]
+profiles = ["pi-omp", "claude-agent", "portable-agent"]
+files = [
+  "instructions/AGENTS.md",
+  "agents/implementer.toml",
+  "agents/reviewer.toml",
+  "agents/tester.toml",
+]
+requires = ["loqui", "ponytail"]
+
+[package.slots."implement.approach"]
+provide = ["ponytail:ponytail"]
+
 [dependencies.loqui]
 git = "https://github.com/srnnkls/loqui.git"
 branch = "main"
@@ -45,7 +59,7 @@ default = "dynamic"
 hybrid = ["clarify", "code", "continue", "debate", "dispatch", "git", "implement", "herdr", "issue", "loop", "loqui", "memex", "pr", "review", "rsb", "scope", "sweep", "tfcp", "tfcprr", "validate"]
 
 [harness.pi.references]
-skill = "/skill:{{.Name}}"
+skill = "/skill:{{ name }}"
 
 [harness.omp]
 artifacts = ["skills", "agents"]
@@ -58,7 +72,7 @@ default = "dynamic"
 hybrid = ["clarify", "code", "continue", "debate", "dispatch", "git", "implement", "herdr", "issue", "loop", "loqui", "memex", "pr", "review", "rsb", "scope", "sweep", "tfcp", "tfcprr", "validate"]
 
 [harness.omp.references]
-skill = "/skill:{{.Name}}"
+skill = "/skill:{{ name }}"
 
 [harness.claude.agents]
 profile = "claude-agent"

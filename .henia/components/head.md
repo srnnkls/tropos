@@ -15,13 +15,13 @@ attributes:
 body:
   kind: markdown
 ---
-{{if .context -}}
-::include{component="context" slots="{{range $i, $s := .slots}}{{if $i}} {{end}}{{$s}}{{end}}"}
+{% if context -%}
+::include{component="context" slots="{{ slots | join(' ') }}"}
 
-{{else if .slots -}}
-::include{component="providers" slots="{{range $i, $s := .slots}}{{if $i}} {{end}}{{$s}}{{end}}"}
+{% elif slots -%}
+::include{component="providers" slots="{{ slots | join(' ') }}"}
 
-{{end}}{{if .title -}}
-::include{component="title" title="{{.title}}"}
+{% endif %}{% if title -%}
+::include{component="title" title="{{ title }}"}
 
-{{end}}::body
+{% endif %}::body

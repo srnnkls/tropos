@@ -92,7 +92,7 @@ Requires `issue`, `peer`, authenticated `gh`; the review gate also needs `peer r
 
 ## Review gate (before publish)
 
-Publish nothing until the ensemble clears the [result gate](../review/reference/harnesses.md#results). Ensemble, overrides, compatibility, effort, and execution: [peer routing contract](../peer/reference/routing.md); registry, dispatch, and harness auth: `$peer`.
+Publish nothing until the ensemble clears the [result gate](../review/reference/harnesses.md#results). Ensemble, overrides, compatibility, effort, and execution: [peer routing contract](../peer/reference/routing.md); registry, dispatch, and harness auth: :$peer.
 
 1. Use the complete `peer defaults reviewers` ensemble unless the caller supplied a reviewer configuration.
 2. In one message, dispatch `native` and `native-proxy` entries through the host and one backgrounded `issue review <full draft path>` for the `peer` entries (`--reviewers` for an explicit subset). An unavailable required execution class blocks the gate.
@@ -147,8 +147,8 @@ Run `issue verify <number>` and report issue URL, type, parent, depends-on (`blo
 
 ## Companion skills
 
-- `$git` — branch naming, commit prefixes.
-- `$review` — review checklist for drafts.
+- :$git — branch naming, commit prefixes.
+- :$review — review checklist for drafts.
 
 :::references
 - [operations/pr.md](operations/pr.md) — create a PR from the current branch, optionally linked to an issue.

@@ -11,10 +11,10 @@ body:
 ---
 ## Context
 
-{{if .slots -}}
-::include{component="providers" slots="{{range $i, $s := .slots}}{{if $i}} {{end}}{{$s}}{{end}}"}
+{% if slots -%}
+::include{component="providers" slots="{{ slots | join(' ') }}"}
 
-{{end}}{{range .context_commands}}{{.label}}:
-!`{{.command}}`
+{% endif %}{% for command in context_commands %}{{ command.label }}:
+!`{{ command.command }}`
 
-{{end}}
+{% endfor %}

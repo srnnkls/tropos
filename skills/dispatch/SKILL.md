@@ -23,16 +23,16 @@ henia:
 :::routes{ordered protocol}
 | Pattern | Action |
 |---|---|
-| `continue` or `resume` | Invoke `$continue` with `$ARGUMENTS` |
-| `implement ...` | Invoke `$implement` with `$REST` |
-| `debug` or `trace` | Invoke `$implement` with `debug $REST` |
-| `test` or `tdd` | Invoke `$test` with `$REST` |
-| `verify` or `done` | Invoke `$implement` with `verify $REST` |
-| `issue ...` | Invoke `$issue` with `$REST` |
-| `pr ...` | Invoke `$pr` with `$REST` |
-| Explicit scope path | Invoke `$implement` with `$ARGUMENTS` |
-| Implementer agent named for a task | Invoke `$implement` with the task |
-| Tester agent named for a task | Invoke `$test` with the task |
+| `continue` or `resume` | Invoke :$continue with `$ARGUMENTS` |
+| `implement ...` | Invoke :$implement with `$REST` |
+| `debug` or `trace` | Invoke :$implement with `debug $REST` |
+| `test` or `tdd` | Invoke :$test with `$REST` |
+| `verify` or `done` | Invoke :$implement with `verify $REST` |
+| `issue ...` | Invoke :$issue with `$REST` |
+| `pr ...` | Invoke :$pr with `$REST` |
+| Explicit scope path | Invoke :$implement with `$ARGUMENTS` |
+| Implementer agent named for a task | Invoke :$implement with the task |
+| Tester agent named for a task | Invoke :$test with the task |
 | File path or task description | Execute directly; do not invoke `implement` |
 | No argument | Ask which explicit workflow to run |
 

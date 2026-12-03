@@ -35,7 +35,7 @@ henia:
 
 # Continue Implementation
 
-Resume the exact wave recorded by an explicit `$implement` run, never restart from task status alone. Recovery order: [checkpoint-format.md](../implement/reference/checkpoint-format.md#recovery-priority); otherwise the next dependency-ready batch.
+Resume the exact wave recorded by an explicit :$implement run, never restart from task status alone. Recovery order: [checkpoint-format.md](../implement/reference/checkpoint-format.md#recovery-priority); otherwise the next dependency-ready batch.
 
 ## 1. Resolve State
 
@@ -54,7 +54,7 @@ Report the branch and last commit; current batch, tasks, phase, and status; in-f
 
 ### Mutating wave
 
-Accept an entry only if, comparing its baseline/current diff with any saved report, its RED/GREEN/fix gate now passes. Otherwise rewrite its prompt per [dispatch](../implement/reference/subagent-workflow.md#dispatch) and redispatch that exact task and phase with its partial edits and evidence; the user-issued `$continue` authorizes this. Dispatch all missing tasks in one message, with one checkpoint write before and one after.
+Accept an entry only if, comparing its baseline/current diff with any saved report, its RED/GREEN/fix gate now passes. Otherwise rewrite its prompt per [dispatch](../implement/reference/subagent-workflow.md#dispatch) and redispatch that exact task and phase with its partial edits and evidence; the user-issued :$continue authorizes this. Dispatch all missing tasks in one message, with one checkpoint write before and one after.
 
 ### Read-only review wave
 
