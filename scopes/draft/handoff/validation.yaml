@@ -1,7 +1,7 @@
 metadata:
   issue_type: Feature
   created: 2026-11-05
-  questions_used: 2
+  questions_used: 3
   questions_limit: 5
   approach: "Library-only dynamic handoff skill per docs/handoff-study.md (D1-D9)"
   source: scope
@@ -63,6 +63,17 @@ clarification_sessions:
           - file: scope.md
             section: FR-4, AC-3
             action: resume line opens with the Handoff title
+  - id: S003
+    timestamp: 2026-12-08T00:00:00Z
+    questions:
+      - id: Q004
+        question: "herdr-core hc replaced the herdr multiplexer; how does the handoff reach an existing agent and start a successor?"
+        answer: "hc send <t> to an existing target, never --force; hc run --bg --no-parent --label ws=<workspace> -- <harness> with the line as launch task, then hc wait <t>"
+        area: integration
+        doc_updates:
+          - file: scope.md
+            section: Non-Goals, AD-5, AD-6, AD-7, AD-8, FR-4, FR-7, TR-3, AC-2, AC-3, AC-10, AC-11
+            action: herdr workspace and agent commands replaced by hc terminals
 
 assumptions:
   - id: A001
@@ -93,6 +104,13 @@ assumptions:
     load_bearing: true
     status: confirmed
     source: scope
+  - id: A005
+    area: integration
+    question: "Should the successor be a child of the handing-off agent?"
+    assumed: "No; it starts with --no-parent so it survives the session being left and sends it no notes"
+    load_bearing: true
+    status: assumed
+    source: scope
 
 review_config:
   reasoning_effort: high
@@ -107,3 +125,4 @@ review_gate:
 
 notes: |
   Source: docs/handoff-study.md, decided 2026-11-05; D4 refined to branch-matching by AD-2.
+  Revised 2026-12-08 for herdr-core hc: AD-6, AD-7, FR-4, FR-7 and their criteria; AD-8 added.

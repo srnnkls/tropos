@@ -15,7 +15,7 @@ tasks:
       - skills/issue/SKILL.md
       - skills/issue/scripts/issue
   - id: T005
-    name: Add the new-workspace agent procedure to herdr
+    name: Add the top-level agent start procedure to herdr
     status: pending
     requirements: [FR-7]
     acceptance: [AC-11]
@@ -49,7 +49,7 @@ tasks:
 
 meta:
   created: 2026-11-05
-  last_updated: 2026-11-05
+  last_updated: 2026-12-08
   progress: 0/5
 
 phases:
