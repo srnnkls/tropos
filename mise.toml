@@ -32,7 +32,7 @@ GIT_ROOT="$(git rev-parse --show-toplevel)"
 cd "$GIT_ROOT"
 
 skills/skill/scripts/workflow-contract-test
-for test in layout preflight fanout classify route; do
+for test in layout preflight fanout classify route hc; do
   "skills/peer/scripts/peer-${test}-test"
 done
 """
