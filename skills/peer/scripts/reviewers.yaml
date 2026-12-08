@@ -47,5 +47,5 @@ routing:
   reviewer: inherit
 efforts: [medium, high, xhigh]
 defaults:
-  dispatch: herdr
+  dispatch: hc
   reviewers: [claude-opus, peer-fable]

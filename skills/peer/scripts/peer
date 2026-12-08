@@ -104,14 +104,14 @@ _peer_path_usage() {
 }
 
 _peer_fanout_usage() {
-  printf '%s\n' "usage: peer -d OUTDIR [--peers id|alias,...] [--agent tester|implementer|reviewer] [-C DIR] [--effort L] [--idle S] [--cap S] [--dispatch herdr|cli] [PROMPT | --prompt-file FILE]"
+  printf '%s\n' "usage: peer -d OUTDIR [--peers id|alias,...] [--agent tester|implementer|reviewer] [-C DIR] [--effort L] [--idle S] [--cap S] [--dispatch hc|cli] [PROMPT | --prompt-file FILE]"
   printf '%s\n' "  Fan out to selected external peers; omit --peers to use every external registry entry."
   printf '%s\n' "  OUTDIR comes from 'peer path'. Relative paths resolve beneath DIR."
   printf '%s\n' "  Supply exactly one prompt source: positional PROMPT or a readable --prompt-file."
   printf '%s\n' "  Tester and implementer roles require one peer; reviewer may fan out."
-  printf '%s\n' "  --dispatch herdr (default) runs peers in the 'peer-review' herdr session when inside a live herdr pane: one 'peer-<subject>-<stage>' workspace per round, one tab per peer;"
+  printf '%s\n' "  --dispatch hc (default) runs each peer in its own hc terminal when inside a live hc terminal, a child of it labelled with its ws, round 'peer-<subject>-<stage>' and peer id;"
   printf '%s\n' "  --dispatch cli always runs them headless. Default: PEER_DISPATCH, then the registry's defaults.dispatch."
-  printf '%s\n' "  A round closes its own workspace, saving a failed peer's terminal to {peer-id}.pane.log first; PEER_HERDR_KEEP=1 keeps it."
+  printf '%s\n' "  A peer's terminal is killed and removed after its round, saving a failed peer's screen to {peer-id}.terminal.log first; PEER_HC_KEEP=1 keeps it."
 }
 
 _peer_harness_usage() {
@@ -123,7 +123,7 @@ _peer_harness_usage() {
 _peer_usage() {
   _peer_fanout_usage
   _peer_harness_usage
-  printf '%s\n' "       peer path --help | peer run-id | peer herdr [clean] | peer list | peer registry | peer defaults reviewers [--peer-aliases]"
+  printf '%s\n' "       peer path --help | peer run-id | peer hc [clean] | peer list | peer registry | peer defaults reviewers [--peer-aliases]"
   printf '%s\n' "       peer get <$PEER_GET_FIELDS> <id|alias> | peer route --help"
 }
 
@@ -232,38 +232,32 @@ _peer_readonly_profile() {
 PROFILE
 }
 
-# --- herdr pane dispatch ---------------------------------------------------------------
-# Inside a herdr pane, peers run as visible agents in a dedicated `peer-review` herdr session
-# instead of headless child processes: the caller watches the run and keeps the transcript
-# after it ends. Each round gets its own workspace and each peer its own tab, so a round never
-# crowds the caller's session.
-# HERDR_ENV is inherited, so it survives into contexts where the pane behind it is gone. It
-# only selects the check; the live pane comes from herdr itself.
-# The dispatch surface is `herdr` (panes when a live pane exists, else headless) or `cli`
-# (always headless). Precedence: fan-out --dispatch, then PEER_DISPATCH, then the
-# registry's defaults.dispatch, then herdr.
-PEER_HERDR_SESSION=peer-review
+# --- hc terminal dispatch ----------------------------------------------------------------
+# Surface `hc` runs peers as child terminals of the caller's live hc terminal, else headless;
+# `cli` is always headless. Precedence: --dispatch, PEER_DISPATCH, defaults.dispatch, hc.
+# An inherited HC_TERMINAL_ID only selects the check; hc itself must report it live.
 
 _peer_dispatch_mode() {
   local mode=${PEER_DISPATCH_FLAG:-${PEER_DISPATCH:-}}
-  [[ -n "$mode" ]] || mode=$(yq -r '.defaults.dispatch // "herdr"' "$REGISTRY" 2>/dev/null)
-  case "${mode:-herdr}" in
-    herdr|cli) printf '%s\n' "${mode:-herdr}" ;;
-    *) printf '%s\n' "peer: dispatch must be herdr or cli, got '$mode'" >&2; return 2 ;;
+  [[ -n "$mode" ]] || mode=$(yq -r '.defaults.dispatch // "hc"' "$REGISTRY" 2>/dev/null)
+  case "${mode:-hc}" in
+    hc|cli) printf '%s\n' "${mode:-hc}" ;;
+    *) printf '%s\n' "peer: dispatch must be hc or cli, got '$mode'" >&2; return 2 ;;
   esac
 }
 
-_peer_herdr_ready() {
+_peer_hc_ready() {  # -> the caller terminal's ws label, possibly empty
   local json mode
   mode=$(_peer_dispatch_mode) || exit 2
-  [[ "$mode" == herdr ]] || return 1
-  [[ "${HERDR_ENV:-}" == 1 ]] || return 1
-  command -v herdr >/dev/null 2>&1 || return 1
-  json=$(herdr pane current --current 2>/dev/null) || return 1
-  _peer_herdr_field result.pane.pane_id <<< "$json" >/dev/null
+  [[ "$mode" == hc ]] || return 1
+  [[ -n "${HC_TERMINAL_ID:-}" ]] || return 1
+  command -v hc >/dev/null 2>&1 || return 1
+  json=$(hc get "$HC_TERMINAL_ID" --json 2>/dev/null) || return 1
+  [[ "$(_peer_json_field state <<< "$json")" == live ]] || return 1
+  _peer_json_field labels.ws <<< "$json" || true
 }
 
-_peer_herdr_field() {  # DOTTED-PATH <json
+_peer_json_field() {  # DOTTED-PATH <json
   PEER_JSON_PATH="$1" python3 -c '
 import json, os, sys
 node = json.load(sys.stdin)
@@ -273,98 +267,68 @@ for key in os.environ["PEER_JSON_PATH"].split("."):
     node = node[key]
 if node is None:
     sys.exit(1)
-print(node)'
+print(json.dumps(node) if isinstance(node, bool) else node)'
 }
 
-# .tropos/peer/<subject>/<run>/<stage> names the round, so the workspace carries subject and stage.
-_peer_herdr_round_label() {  # OUTDIR
+_peer_hc_round_label() {  # OUTDIR (.tropos/peer/<subject>/<run>/<stage>)
   local rest=${1%/} stage subject
   stage=${rest##*/}; rest=${rest%/*}; rest=${rest%/*}; subject=${rest##*/}
   printf 'peer-%s-%s\n' "$subject" "$stage"
 }
 
-_peer_herdr_session_socket() {  # -> socket path of the running peer session
-  herdr session list --json 2>/dev/null | PEER_HERDR_SESSION=$PEER_HERDR_SESSION python3 -c '
-import json, os, sys
-for session in json.load(sys.stdin).get("sessions", []):
-    if session.get("name") == os.environ["PEER_HERDR_SESSION"] and session.get("running"):
-        print(session["socket_path"])
-        sys.exit(0)
-sys.exit(1)'
+_peer_hc_name() {  # PEER-ID STAGE -> 1-32 of a-z 0-9 - _
+  local name
+  name=$(printf '%s-%s' "$1" "$2" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9_-' '-')
+  printf '%s\n' "${name:0:32}"
 }
 
-# Points every later herdr call - this process and the peers it spawns - at the peer
-# session, starting its headless server first when none runs.
-_peer_herdr_enter_session() {
-  local socket tries
-  if ! socket=$(_peer_herdr_session_socket); then
-    ( nohup herdr --session "$PEER_HERDR_SESSION" server >/dev/null 2>&1 & )
-    for (( tries = 0; tries < 50; tries++ )); do
-      socket=$(_peer_herdr_session_socket) \
-        && HERDR_SOCKET_PATH=$socket herdr workspace list >/dev/null 2>&1 && break
-      socket=""; sleep 0.1
-    done
-    [[ -n "$socket" ]] || {
-      printf '%s\n' "peer: herdr session $PEER_HERDR_SESSION did not start, dispatching headless" >&2
-      return 1
-    }
+_peer_hc_label() {  # TERMINAL K=V... (display-only)
+  hc label "$@" >/dev/null 2>&1 || true
+}
+
+_peer_hc_close() {  # TERMINAL LOG-PATH OK
+  local term=$1 log=$2 ok=$3
+  if (( ! ok )); then
+    if hc read "$term" --lines 2000 >"$log" 2>/dev/null && [[ -s "$log" ]]; then
+      printf '%s\n' "peer: $base wrote no report; its terminal transcript is at $log" >&2
+    else
+      rm -f "$log"
+    fi
   fi
-  export HERDR_SOCKET_PATH=$socket
+  [[ "${PEER_HC_KEEP:-0}" == 1 ]] && return 0
+  hc kill "$term" >/dev/null 2>&1
+  hc rm "$term" >/dev/null 2>&1 || printf '%s\n' "peer: hc terminal $term was not removed" >&2
 }
 
-_peer_herdr_open_workspace() {  # OUTDIR WORKDIR -> "<workspace-id> <tab-id> <root-pane-id>"
-  local json ws tab root
-  json=$(herdr workspace create --cwd "$2" --label "$(_peer_herdr_round_label "$1")" \
-           --no-focus 2>&1) || {
-    printf '%s\n' "peer: herdr workspace create failed, dispatching headless - $json" >&2
-    return 1
-  }
-  ws=$(_peer_herdr_field result.workspace.workspace_id <<< "$json") || return 1
-  tab=$(_peer_herdr_field result.tab.tab_id <<< "$json") || return 1
-  root=$(_peer_herdr_field result.root_pane.pane_id <<< "$json") || return 1
-  printf '%s %s %s\n' "$ws" "$tab" "$root"
+_peer_hc_fail() {  # TERMINAL LOG-PATH REPORT-LABEL MESSAGE
+  printf '%s\n' "$4" >&2
+  : >| "$outfile"
+  _peer_hc_label "$1" "report=$3"
+  _peer_hc_close "$1" "$2" 0
+  return 124
 }
 
-_peer_herdr_open_tab() {  # WORKSPACE WORKDIR LABEL -> <root-pane-id>
-  local json
-  json=$(herdr tab create --workspace "$1" --cwd "$2" --label "$3" --no-focus 2>&1) || {
-    printf '%s\n' "peer: herdr tab create failed - $json" >&2
-    return 1
-  }
-  _peer_herdr_field result.root_pane.pane_id <<< "$json"
-}
+_peer_hc_dispatch() {
+  local base=${peer_id:-$harness} stage_dir=${outfile%/*}
+  local prompt_path run_dir profile launcher json term status rc deadline grace log
+  local -a wrap=() cmd=() labels=()
 
-# Display-only; a metadata failure never decides a dispatch.
-_peer_herdr_metadata() {  # PANE ARGS...
-  local pane=$1; shift
-  herdr pane report-metadata "$pane" --source peer "$@" >/dev/null 2>&1 || true
-}
-
-# Runs one harness interactively in an existing herdr pane. Reads the globals the headless
-# path has already resolved: harness, workdir, outfile, prompt, role bodies, sandbox, cap.
-_peer_herdr_dispatch() {
-  local pane=$herdr_pane base=${peer_id:-$harness} stage_dir=${outfile%/*}
-  local prompt_path run_dir profile launcher json status rc waited deadline grace
-  local -a wrap=() cmd=()
-
-  # A pane agent reads its assignment from a file, so a positional prompt gets one. A caller's
-  # own prompt file is already on disk and is used where it lies.
   if [[ -n "$prompt_file" ]]; then
     prompt_path="$prompt_file"
   else
     prompt_path="$stage_dir/$base.prompt.md"
     printf '%s\n' "$prompt" >"$prompt_path" || return 1
   fi
+  log="$stage_dir/$base.terminal.log"
 
-  run_dir=$(mktemp -d "${TMPDIR:-/tmp}/peer.herdr.XXXXXX") || {
-    printf '%s\n' "peer: cannot create herdr launch dir" >&2; return 1; }
+  run_dir=$(mktemp -d "${TMPDIR:-/tmp}/peer.hc.XXXXXX") || {
+    printf '%s\n' "peer: cannot create hc launch dir" >&2; return 1; }
 
-  # A pane agent writes its own report, so the read-only profile has to open one hole: the
-  # stage directory. Codex needs the profile here too — its own read-only sandbox would deny
-  # that write, and its workspace-write sandbox would open the whole tree.
+  # Codex needs the profile too: its read-only sandbox denies the report write, and its
+  # workspace-write sandbox would open the whole tree.
   if (( ${#sandbox_wrap[@]} )) || [[ "$harness" == codex && "$execution_role" == reviewer ]]; then
     command -v sandbox-exec >/dev/null 2>&1 || {
-      printf '%s\n' "peer: sandbox-exec not found - a pane reviewer has nothing holding it read-only" >&2
+      printf '%s\n' "peer: sandbox-exec not found - a terminal reviewer has nothing holding it read-only" >&2
       rm -rf "$run_dir"; return 3
     }
     profile="$run_dir/readonly.sb"
@@ -376,8 +340,7 @@ _peer_herdr_dispatch() {
 
   case "$harness" in
     codex)
-      # The outer profile, not codex's own mode, is what holds a pane reviewer off the tree;
-      # codex's own sandbox cannot nest inside it (sandbox_apply: Operation not permitted).
+      # codex's own sandbox cannot nest inside the profile (sandbox_apply: Operation not permitted).
       codex_mode=workspace-write
       (( ${#wrap[@]} )) && codex_mode=danger-full-access
       cmd=( codex -C "$workdir" -s "$codex_mode" -a never -c "model_reasoning_effort=$effort" )
@@ -401,54 +364,57 @@ _peer_herdr_dispatch() {
   } >"$launcher"
   chmod +x "$launcher"
 
-  json=$(herdr pane run "$pane" "$(printf '%q' "$launcher")" 2>&1) || {
-    printf '%s\n' "peer: herdr could not start $harness in $pane - $json" >&2
+  labels=( --label source=peer --label "peer=$base" --label "role=$execution_role" --label "round=$hc_round" )
+  [[ -n "$hc_ws" ]] && labels+=( --label "ws=$hc_ws" )
+  if ! json=$(hc run --bg --no-notify --json --name "$(_peer_hc_name "$base" "${stage_dir##*/}")" \
+                --cwd "$workdir" "${labels[@]}" -- "$launcher" 2>&1) \
+     || ! term=$(_peer_json_field address <<< "$json"); then
+    printf '%s\n' "peer: hc could not start $harness - $json" >&2
     rm -rf "$run_dir"; return 3
-  }
+  fi
 
-  waited=0
-  until herdr agent get "$pane" >/dev/null 2>&1; do
-    (( waited++ ))
-    if (( waited > 60 )); then
-      printf '%s\n' "peer: herdr saw no $harness agent in $pane within 60s" >&2
-      rm -rf "$run_dir"; return 124
-    fi
-    sleep 1
-  done
-  herdr agent wait "$pane" --until idle --timeout 60000 >/dev/null 2>&1
+  json=$(hc wait "$term" --json --timeout 60 2>&1)
+  if [[ "$(_peer_json_field status <<< "$json")" == blocked ]]; then
+    rm -rf "$run_dir"
+    _peer_hc_fail "$term" "$log" blocked \
+      "peer: $harness in $term opened at an approval or question dialog - answer it there"
+    return
+  fi
+  if [[ "$(_peer_json_field reason <<< "$json")" == exit ]]; then
+    rm -rf "$run_dir"
+    _peer_hc_fail "$term" "$log" missing "peer: $harness in $term exited before taking its assignment"
+    return
+  fi
 
-  json=$(herdr agent prompt "$pane" \
-    "Read $prompt_path in full and carry out exactly the assignment it contains. Write your complete report to $outfile - create that file, and do not paste the report into this terminal. When the file is written, reply with only: PEER-REPORT-WRITTEN $base." \
-    --wait --timeout "$(( cap * 1000 ))" 2>&1)
+  json=$(hc send "$term" --json --wait --timeout "$cap" \
+    "Read $prompt_path in full and carry out exactly the assignment it contains. Write your complete report to $outfile - create that file, and do not paste the report into this terminal. When the file is written, reply with only: PEER-REPORT-WRITTEN $base." 2>&1)
   rc=$?
   rm -rf "$run_dir"
 
   if (( rc != 0 )); then
     case "$json" in
-      *agent_blocked*)
-        printf '%s\n' "peer: $harness in $pane is waiting at an approval or question dialog - answer it there" >&2 ;;
+      *blocked*)
+        _peer_hc_fail "$term" "$log" blocked \
+          "peer: $harness in $term is waiting at an approval or question dialog - answer it there" ;;
       *)
-        printf '%s\n' "peer: herdr could not drive $harness in $pane - $json" >&2 ;;
+        _peer_hc_fail "$term" "$log" blocked "peer: hc could not drive $harness in $term - $json" ;;
     esac
-    _peer_herdr_metadata "$pane" --token status=stalled --state-label blocked="peer $base: needs input"
-    : >| "$outfile"
-    return 124
+    return
   fi
 
-  status=$(_peer_herdr_field result.agent.agent_status <<< "$json")
-  # `agent prompt --wait` returns at the first settled state, which can slightly precede the
-  # write. A settled agent therefore gets a short grace window and never the rest of the cap:
-  # an agent that has stopped is not going to produce the file later, and spending the cap
-  # on it leaves the round's tab sitting open long after its peer went quiet.
+  status=$(_peer_json_field wait.status <<< "$json")
+  [[ "$(_peer_json_field wait.ended <<< "$json")" == true ]] || status=working
+  # A settled status can slightly precede the report write: grace, never the rest of the cap.
   deadline=$(( SECONDS + cap ))
   while [[ ! -s "$outfile" ]] && (( SECONDS < deadline )); do
     case "$status" in
       blocked)
-        printf '%s\n' "peer: $harness in $pane stopped at an approval or question dialog" >&2
+        printf '%s\n' "peer: $harness in $term stopped at an approval or question dialog" >&2
         break ;;
       working)
-        herdr agent wait "$pane" --timeout "$(( (deadline - SECONDS) * 1000 ))" >/dev/null 2>&1 || break
-        status=$(herdr agent get "$pane" 2>/dev/null | _peer_herdr_field result.agent.agent_status) ;;
+        json=$(hc wait "$term" --json --timeout "$(( deadline - SECONDS ))" 2>/dev/null) || break
+        [[ "$(_peer_json_field ended <<< "$json")" == true ]] || break
+        status=$(_peer_json_field status <<< "$json") ;;
       *)
         grace=$(( SECONDS + 10 ))
         while [[ ! -s "$outfile" ]] && (( SECONDS < grace )); do sleep 1; done
@@ -457,13 +423,11 @@ _peer_herdr_dispatch() {
   done
 
   if [[ -s "$outfile" ]]; then
-    _peer_herdr_metadata "$pane" --token status=ok --state-label idle="peer $base: report written"
+    _peer_hc_label "$term" report=written
+    _peer_hc_close "$term" "$log" 1
     return 0
   fi
-  : >| "$outfile"
-  printf '%s\n' "peer: $harness in $pane produced no report at $outfile" >&2
-  _peer_herdr_metadata "$pane" --token status=error --state-label idle="peer $base: no report"
-  return 124
+  _peer_hc_fail "$term" "$log" missing "peer: $harness in $term produced no report at $outfile"
 }
 
 _peer_terminate_group() {
@@ -475,10 +439,10 @@ _peer_terminate_group() {
 
 ERRNO_DENIAL='not permitted|eperm|eacces|erofs|read-only file system|os error 1|no provider table'
 
-# A headless peer is no herdr pane: inheriting the caller's HERDR_* would let its harness
-# hooks report the peer's session as the caller's.
+# A headless peer is no hc terminal: inheriting the caller's HC_* or HERDR_* would let its
+# harness hooks report the peer's session as the caller's.
 SESSION_EXEC='import os,sys
-for k in [k for k in os.environ if k.startswith("HERDR_")]: del os.environ[k]
+for k in [k for k in os.environ if k.startswith(("HC_", "HERDR_"))]: del os.environ[k]
 cwd=sys.argv[1]
 argv=sys.argv[2:]
 os.chdir(cwd)
@@ -593,39 +557,39 @@ if [[ "$cmd" == defaults ]]; then
   exit 0
 fi
 
-# --- peer herdr: which surface a fan-out started right now would use ------------------
-if [[ "$cmd" == herdr ]]; then
+# --- peer hc: which surface a fan-out started right now would use ----------------------
+if [[ "$cmd" == hc ]]; then
   case "${2:-}" in
     '')
-      if _peer_herdr_ready; then
-        printf 'panes\t%s\n' "$PEER_HERDR_SESSION"
+      if ws=$(_peer_hc_ready); then
+        printf 'terminals\t%s\n' "${ws:--}"
       else
         printf 'headless\t-\n'
       fi
       exit 0 ;;
     clean)
-      # A round's workspace outlives it on purpose - the transcript is why peers run in panes.
-      # Reaping is therefore explicit, and never takes a workspace still carrying a live peer.
-      [[ -z "${3:-}" ]] || { printf '%s\n' "usage: peer herdr clean" >&2; exit 2; }
-      command -v herdr >/dev/null 2>&1 || { printf '%s\n' "peer: herdr is not installed" >&2; exit 1; }
-      HERDR_SOCKET_PATH=$(_peer_herdr_session_socket) || {
-        printf '%s\n' "peer: herdr session $PEER_HERDR_SESSION is not running, nothing to clean" >&2; exit 0; }
-      export HERDR_SOCKET_PATH
-      while read -r ws label; do
-        if herdr workspace close "$ws" >/dev/null 2>&1; then
-          printf 'closed\t%s\t%s\n' "$ws" "$label"
+      [[ -z "${3:-}" ]] || { printf '%s\n' "usage: peer hc clean" >&2; exit 2; }
+      command -v hc >/dev/null 2>&1 || { printf '%s\n' "peer: hc is not installed" >&2; exit 1; }
+      while read -r term round; do
+        hc kill "$term" >/dev/null 2>&1
+        if hc rm "$term" >/dev/null 2>&1; then
+          printf 'removed\t%s\t%s\n' "$term" "$round"
         else
-          printf '%s\n' "peer: could not close $ws ($label)" >&2
+          printf '%s\n' "peer: could not remove $term ($round)" >&2
         fi
-      done < <(herdr workspace list 2>/dev/null | python3 -c '
-import json, sys
-for ws in json.load(sys.stdin).get("result", {}).get("workspaces", []):
-    label = ws.get("label") or ""
-    if label.startswith("peer-") and ws.get("agent_status") not in ("working", "blocked"):
-        print(ws["workspace_id"], label)')
+      done < <(hc ls --all --json --label source=peer 2>/dev/null | python3 -c '
+import json, subprocess, sys
+for listed in json.load(sys.stdin).get("terminals", []):
+    shown = subprocess.run(["hc", "get", listed["address"], "--json"], capture_output=True, text=True)
+    if shown.returncode != 0:
+        continue
+    terminal = json.loads(shown.stdout)
+    status = (terminal.get("status") or {}).get("state")
+    if terminal.get("state") == "finished" or status not in ("working", "blocked"):
+        print(terminal["address"], terminal.get("labels", {}).get("round", "-"))')
       exit 0 ;;
     *)
-      printf '%s\n' "usage: peer herdr [clean]" >&2; exit 2 ;;
+      printf '%s\n' "usage: peer hc [clean]" >&2; exit 2 ;;
   esac
 fi
 
@@ -793,34 +757,19 @@ if [[ "$cmd" != codex && "$cmd" != pi && "$cmd" != claude ]]; then
   agent_arg=(); [[ -n "$agent" ]] && agent_arg=( --agent "$agent" )
   prompt_arg=( "$prompt" ); [[ -n "$prompt_file" ]] && prompt_arg=( --prompt-file "$prompt_file" )
 
-  declare -A HERDR_PANE_FOR
-  herdr_ws=""
-  if _peer_herdr_ready && _peer_herdr_enter_session \
-     && read -r herdr_ws herdr_tab herdr_pane < <(_peer_herdr_open_workspace "$outdir" "$workdir"); then
-    printf '%s\n' "peer: dispatching into herdr session $PEER_HERDR_SESSION, workspace $herdr_ws ($(_peer_herdr_round_label "$outdir"))" >&2
-    first=1
-    for id in "${selected[@]}"; do
-      if (( first )); then
-        pane="$herdr_pane"; first=0
-        herdr tab rename "$herdr_tab" "$id" >/dev/null 2>&1 || true
-      else
-        pane=$(_peer_herdr_open_tab "$herdr_ws" "$workdir" "$id") || break
-      fi
-      HERDR_PANE_FOR[$id]="$pane"
-      _peer_herdr_metadata "$pane" --title "peer $id" \
-        --display-agent "${ALIAS[$id]} (peer ${agent:-reviewer})" \
-        --state-label working="${agent:-reviewer}" \
-        --token peer="$id" --token role="${agent:-reviewer}"
-    done
+  hc_arg=()
+  if hc_ws=$(_peer_hc_ready); then
+    hc_round=$(_peer_hc_round_label "$outdir")
+    printf '%s\n' "peer: dispatching into hc terminals, round $hc_round${hc_ws:+, ws $hc_ws}" >&2
+    hc_arg=( --hc-round "$hc_round" --hc-ws "$hc_ws" )
   fi
 
   for id in "${selected[@]}"; do
     e="${effort:-${EFFORT[$id]}}"; [[ "$e" == - ]] && e=high
     idle_arg=(); (( idle_set )) && idle_arg=( --idle "$idle" )
-    pane_arg=(); [[ -n "${HERDR_PANE_FOR[$id]:-}" ]] && pane_arg=( --herdr-pane "${HERDR_PANE_FOR[$id]}" )
     "$SCRIPT_DIR/peer" "${HARNESS[$id]}" -C "$workdir" "${agent_arg[@]}" \
          --provider "${PROVIDER[$id]}" --model "${MODEL[$id]}" --effort "$e" --peer-id "$id" \
-         "${idle_arg[@]}" "${pane_arg[@]}" --cap "$cap" -o "$outdir/$id.yaml" "${prompt_arg[@]}" 2>"$diagdir/$id" &
+         "${idle_arg[@]}" "${hc_arg[@]}" --cap "$cap" -o "$outdir/$id.yaml" "${prompt_arg[@]}" 2>"$diagdir/$id" &
     PID[$id]=$!
     ran+=( "$id" )
   done
@@ -841,23 +790,6 @@ if [[ "$cmd" != codex && "$cmd" != pi && "$cmd" != claude ]]; then
     printf '%s\n' "peer: re-run without the restriction before acting on any of them" >&2
   fi
 
-  # The round's workspace goes either way, so a failed peer's terminal is saved beside its
-  # empty report first: that transcript is the only account of a peer that declined, stalled,
-  # or stopped at a dialog, and it outlives the pane as a file.
-  if [[ -n "$herdr_ws" && "${PEER_HERDR_KEEP:-0}" != 1 ]]; then
-    for id in "${ran[@]}"; do
-      [[ "${STATUS[$id]}" != ok && -n "${HERDR_PANE_FOR[$id]:-}" ]] || continue
-      if herdr pane read "${HERDR_PANE_FOR[$id]}" >"$outdir/$id.pane.log" 2>/dev/null \
-         && [[ -s "$outdir/$id.pane.log" ]]; then
-        printf '%s\n' "peer: $id wrote no report; its pane transcript is at $outdir/$id.pane.log" >&2
-      else
-        rm -f "$outdir/$id.pane.log"
-      fi
-    done
-    herdr workspace close "$herdr_ws" >/dev/null 2>&1 \
-      || printf '%s\n' "peer: herdr workspace $herdr_ws did not close" >&2
-  fi
-
   for id in "${ran[@]}"; do
     printf '%s\t%s\t%s\n' "$id" "${STATUS[$id]}" "$outdir/$id.yaml"
   done
@@ -866,7 +798,7 @@ fi
 
 # --- single harness: codex|pi|claude (also the unit fan-out dispatches to) ------------
 harness="$cmd"; shift
-effort=high; model=""; outfile=""; agent=""; workdir="$PWD"; prompt_file=""; idle=120; idle_set=0; cap=600; provider=""; peer_id=""; herdr_pane=""
+effort=high; model=""; outfile=""; agent=""; workdir="$PWD"; prompt_file=""; idle=120; idle_set=0; cap=600; provider=""; peer_id=""; hc_round=""; hc_ws=""
 while (( $# )); do
   case "$1" in
     -o|--out)   outfile="$2"; shift 2 ;;
@@ -877,7 +809,8 @@ while (( $# )); do
     --model)    model="$2"; shift 2 ;;
     --provider) provider="$2"; shift 2 ;;
     --peer-id)  peer_id="$2"; shift 2 ;;
-    --herdr-pane) herdr_pane="$2"; shift 2 ;;
+    --hc-round) hc_round="$2"; shift 2 ;;
+    --hc-ws)    hc_ws="$2"; shift 2 ;;
     --idle)     idle="$2"; idle_set=1; shift 2 ;;
     --cap)      cap="$2"; shift 2 ;;
     --) shift; break ;;
@@ -997,8 +930,8 @@ pi_thinking=false
 [[ "$harness" == pi && -n "$provider" ]] && \
   pi_thinking=$(prov="$provider" yq -r '.providers[strenv(prov)].thinking // false' "$REGISTRY")
 
-if [[ -n "$herdr_pane" ]]; then
-  _peer_herdr_dispatch
+if [[ -n "$hc_round" ]]; then
+  _peer_hc_dispatch
   exit $?
 fi
 
