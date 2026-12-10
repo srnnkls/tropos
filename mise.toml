@@ -1,5 +1,5 @@
 [tools]
-"github:srnnkls/henia" = "0.1.0"
+"github:srnnkls/henia" = "0.1.1"
 hk = { version = "2.6.0", postinstall = "hk install --mise", depends = ["pkl"] }
 pkl = "0.31.0"
 
