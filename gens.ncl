@@ -15,4 +15,4 @@ let loqui = import loqui in
     },
   },
 }
-& { ci.workflow.jobs.gate.strategy.matrix.os = ["ubuntu-latest"] }
+& { ci.workflow.jobs.gate.strategy.matrix.os = ["macos-latest"] }
