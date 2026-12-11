@@ -1053,7 +1053,7 @@ for (( attempt=1; attempt<=attempts; attempt++ )); do
   # holds peer's inherited fds and blocks piping callers for the full cap.
   log=""
   exec 3<"$fifo"
-  capped=0; stalled=0
+  capped=0; stalled=0; eof=0
   SECONDS=0
   while true; do
     remaining=$(( cap - SECONDS ))
@@ -1061,11 +1061,20 @@ for (( attempt=1; attempt<=attempts; attempt++ )); do
     if IFS= read -t "$(( remaining < idle ? remaining : idle ))" -r -u 3 line; then
       log+="$line"$'\n'
     else
-      (( $? > 128 )) && { (( SECONDS >= cap )) && capped=1 || stalled=1; }
+      if (( $? > 128 )); then
+        (( SECONDS >= cap )) && capped=1 || stalled=1
+      else
+        eof=1
+      fi
       break
     fi
   done
   exec 3<&-
+
+  # A harness closes its output just before it exits; a clean exit right after EOF is not a stall.
+  if (( eof )); then
+    for _ in {1..50}; do kill -0 "$hpid" 2>/dev/null || break; sleep 0.1; done
+  fi
 
   if kill -0 "$hpid" 2>/dev/null; then
     (( capped )) || stalled=1
