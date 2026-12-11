@@ -38,11 +38,6 @@ done
 printf '%s\n' '{"type":"message_end","message":{"role":"assistant","stopReason":"stop","content":[{"type":"text","text":"OK"}]}}'
 STUB
 chmod +x "$tmp/bin/pi"
-# Preflight is about the provider table; where the host has no sandbox-exec, a pass-through stands in for the read-only wrapper.
-if ! command -v sandbox-exec >/dev/null 2>&1; then
-  printf '%s\n' '#!/usr/bin/env bash' 'shift 2' 'exec "$@"' >"$tmp/bin/sandbox-exec"
-  chmod +x "$tmp/bin/sandbox-exec"
-fi
 
 cat >"$tmp/bin/codex" <<'STUB'
 #!/usr/bin/env bash
