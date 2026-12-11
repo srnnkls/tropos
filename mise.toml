@@ -1,21 +1,28 @@
 [tools]
 "github:srnnkls/henia" = "0.1.1"
-hk = { version = "2.6.0", postinstall = "hk install --mise", depends = ["pkl"] }
+hk = "2.14.0"
 pkl = "0.31.0"
+jactionlint = "2.7.1"
+shellcheck = "0.11.0"
+uv = "0.13.9"
+"github:facebookincubator/scrut" = "0.4.3"
+"github:srnnkls/phora" = "0.5.0"
+"github:srnnkls/fas" = "0.1.0-alpha.15"
+yq = "4.54.3"
 
 [tasks.composition]
 description = "Generate COMPOSITION.md from the skills' slots"
 run = "scripts/composition"
 
-[tasks.test-artifacts]
+[tasks."test:artifacts"]
 description = "Prepare this tree with Phora, compile every harness with Henia, and check the artifacts"
 run = "scrut test tests/scrut/henia-artifacts.md"
 
-[tasks.test-rules]
+[tasks."test:rules"]
 description = "Evaluate hook payloads against the FAS rules"
 run = "scrut test tests/scrut/fas-rules.md"
 
-[tasks.test-workflow-contracts]
+[tasks."test:workflow-contracts"]
 description = "Validate workflow ownership and peer interfaces"
 run = """
 #!/usr/bin/env bash
@@ -29,3 +36,21 @@ for test in layout preflight fanout classify route; do
   "skills/peer/scripts/peer-${test}-test"
 done
 """
+
+[tasks."loqui:gens"]
+description = "Install gens globally at the release gens.lock pins for the gens registry"
+run = '''
+version=$(sed -n '/^ *gens = {$/,/^ *},$/s/^ *tag = "v\([^"]*\)".*/\1/p' gens.lock)
+test -n "$version" || { echo 'loqui:gens: gens.lock pins no tag for the gens registry' >&2; exit 1; }
+mise use -g "github:srnnkls/gens@$version"
+'''
+
+[tasks.test]
+depends = ["test:*"]
+description = "Run every test suite"
+
+[hooks]
+postinstall = "hk install --mise"
+
+[settings]
+experimental = true

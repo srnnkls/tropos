@@ -68,7 +68,7 @@ skills/{skill-name}/
 - SKILL.md under 200 lines (500 max), numbered steps; detail in `reference/`.
 - Only examples the agent copies or pattern-matches; no emojis.
 - Apply the [single-source-of-truth contract](../../instructions/AGENTS.md#single-source-of-truth).
-- Run `mise run test-artifacts` in the Tropos checkout.
+- Run `mise run test:artifacts` in the Tropos checkout.
 - On a real task confirm: description triggers, `henia show <skill>` lists resources, hybrid heads carry routes, links resolve, workflow completes on each target model.
 
 :::references

@@ -40,7 +40,7 @@ Add a manual `handoff` skill that the live session runs to write a short artifac
 | State | Local, untracked files under the session checkout's `.tropos/`, named by UTC timestamp | `.tropos/peer/<target>/<timestamp>-<id>/` run directories |
 | Dependencies & boundaries | Henia `context_commands`; no new scripts in `handoff` | `skills/continue/SKILL.md` frontmatter |
 | Naming | Skill `handoff`; files `.tropos/handoff/<UTC timestamp>.md` (`%Y%m%dT%H%M%SZ`) | `skills/sweep/SKILL.md` timestamp |
-| Config & tooling | `henia lint`, `mise run test-artifacts` | `mise.toml` |
+| Config & tooling | `henia lint`, `mise run test:artifacts` | `mise.toml` |
 | Testing | Native linter and artifact check for Markdown; manual trigger run per harness | `tests/scrut/henia-artifacts.md` |
 | Prose & output | Global contract: imperative, no bold, sparse italics | `instructions/AGENTS.md` |
 
@@ -105,7 +105,7 @@ Add a manual `handoff` skill that the live session runs to write a short artifac
 ### Technical Requirements
 
 - TR-1: `skills/handoff/SKILL.md` MUST pass `henia lint`.
-- TR-2: `mise run test-artifacts` MUST pass, and the generated `henia` catalog of each of the four harnesses MUST name `handoff` (the `- \`handoff\`:` line that `tests/scrut/check-artifacts.py` checks for dynamic skills).
+- TR-2: `mise run test:artifacts` MUST pass, and the generated `henia` catalog of each of the four harnesses MUST name `handoff` (the `- \`handoff\`:` line that `tests/scrut/check-artifacts.py` checks for dynamic skills).
 - TR-3: T002 MUST update `docs/handoff-study.md` design steps 1 and 6, D3, D4 and D6 to FR-4, AD-5 and AD-6.
 
 ## Acceptance Criteria
@@ -118,6 +118,6 @@ Add a manual `handoff` skill that the live session runs to write a short artifac
 - [ ] AC-6 (FR-5): Given a repository where `.tropos/` is not ignored, when `issue draft` runs, then `.tropos/` is appended to `info/exclude` and `git status --short` shows no tracked change.
 - [ ] AC-7 (FR-5): `rg -n 'check-ignore' skills --glob '*.md'` lists only `skills/git/reference/local-state.md` and `skills/git/reference/worktree.md`, and `rg -l 'git/reference/local-state.md' skills` lists `skills/sweep/SKILL.md`, `skills/issue/SKILL.md` and `skills/handoff/SKILL.md`.
 - [ ] AC-8 (FR-6): `rg -n -i 'hand ?off' skills/sweep/SKILL.md` matches only the `Handoff:` pointer line in the step 3 template and the FR-6 lookup sentence; given an item in a linked worktree with a matching handoff there, the swept item names that path.
-- [ ] AC-9 (TR-1, TR-2): `henia lint skills/handoff/SKILL.md` and `mise run test-artifacts` exit 0, and each harness's built `henia` catalog contains `` - `handoff`: ``.
+- [ ] AC-9 (TR-1, TR-2): `henia lint skills/handoff/SKILL.md` and `mise run test:artifacts` exit 0, and each harness's built `henia` catalog contains `` - `handoff`: ``.
 - [ ] AC-10 (TR-3): `docs/handoff-study.md` matches FR-4, AD-5 and AD-6.
 - [ ] AC-11 (FR-7): `henia show herdr` lists the new-workspace agent procedure, and `skills/handoff/SKILL.md` links to it instead of restating its commands.

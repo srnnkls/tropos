@@ -1,18 +1,21 @@
-amends "package://github.com/jdx/hk/releases/download/v2.6.0/hk@2.6.0#/Config.pkl"
+amends "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Config.pkl"
+import ".loqui/hk/gate.pkl"
+import ".loqui/hk/languages.pkl"
 
-local linters = new Mapping<String, Step> {
+local fast = new Mapping<String, Step> {
+  ...languages.fast
   ["henia-lint"] {
     glob = List("skills/**", "agents/**", "instructions/**", "henia.toml", "henia.lock")
     check = "henia lint"
   }
 }
 
-hooks {
-  ["pre-commit"] {
-    stash = "none"
-    steps = linters
-  }
-  ["check"] {
-    steps = linters
+local heavy = new Mapping<String, Step> {
+  ...languages.heavy
+  ["test"] {
+    check = "mise run test"
+    exclusive = true
   }
 }
+
+hooks = gate.standard(fast, heavy, languages.fixers)
