@@ -21,9 +21,9 @@ the modes in [henia.toml](../henia.toml). Hybrid heads and dynamic skills render
 from the library when read, so a library update reaches every harness without a
 rebuild. FAS rules are symlinked and take effect live.
 
-`mise run test-artifacts` prepares this working tree through a throwaway
-consumer, compiles all four harnesses, and runs
-[check-artifacts.py](../tests/scrut/check-artifacts.py) over the prepared input
-and the output: harness contracts, the skill inventory and the Loqui language guides.
+`mise run test:artifacts` prepares this working tree through a throwaway
+consumer, compiles all four harnesses, and checks the prepared input and the
+output in [henia-artifacts.md](../tests/scrut/henia-artifacts.md): harness
+contracts, the skill inventory and the Loqui language guides.
 Consumers check only their deployment: links, modes, pins and frozen replay. No
 live model invocation is required.
