@@ -1,0 +1,279 @@
+#!/usr/bin/env bash
+# Run: skills/peer/scripts/peer-hc-test
+set -uo pipefail
+
+SCRIPT_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
+PEER="$SCRIPT_DIR/peer"
+tmp=$(mktemp -d) || tmp=""
+[[ -n "$tmp" && -d "$tmp" && "$tmp" != "$PWD" && "$tmp" != "/" ]] || {
+  printf 'FAIL  refusing to run: temp dir resolved to %s\n' "${tmp:-<empty>}"; exit 1; }
+tmp=$(cd "$tmp" && pwd -P)
+marks=$(mktemp -d)  # outside the work tree, so a sandboxed headless reviewer can mark it
+trap 'rm -rf "$tmp" "$marks"' EXIT
+fails=0
+
+check() {  # NAME CONDITION-RESULT
+  if (( $2 == 0 )); then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\n' "$1"; (( fails++ )); fi
+}
+
+cat >"$tmp/registry.yaml" <<'REG'
+reviewers:
+  - id: paneable
+    harness: claude
+    model: stub-model
+    alias: paneable
+    effort: high
+    native: false
+    peer: true
+  - id: paneable-two
+    harness: claude
+    model: stub-model-two
+    alias: paneable-two
+    effort: high
+    native: false
+    peer: true
+defaults:
+  reviewers: [paneable]
+REG
+
+mkdir -p "$tmp/bin"
+
+# Stands in for hc: records every call, hands back the JSON shapes peer parses, and emulates
+# a terminal agent writing its own report file. The caller terminal is t1 in workspace `edit`.
+cat >"$tmp/bin/hc" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >>"$HC_CALLS"
+case "$1" in
+  get)
+    case "$2" in
+      t1)
+        [[ "${HC_STUB_MODE:-ok}" == stale ]] && { printf '{"error":{"kind":"not_found"}}\n'; exit 1; }
+        printf '{"address":"t1","state":"live","labels":{"ws":"edit"},"status":{"state":"working"}}\n' ;;
+      t4) printf '{"address":"t4","state":"finished","labels":{"source":"peer","round":"peer-subject-done"},"status":null}\n' ;;
+      t5) printf '{"address":"t5","state":"live","labels":{"source":"peer","round":"peer-subject-live"},"status":{"state":"working"}}\n' ;;
+      t6) printf '{"address":"t6","state":"live","labels":{"source":"peer","round":"peer-subject-stuck"},"status":{"state":"blocked"}}\n' ;;
+      t7) printf '{"address":"t7","state":"live","labels":{"source":"peer","round":"peer-subject-quiet"},"status":{"state":"idle"}}\n' ;;
+      *) printf '{"address":"%s","state":"live","labels":{},"status":{"state":"idle"}}\n' "$2" ;;
+    esac ;;
+  ls)
+    printf '%s\n' '{"hidden_finished":0,"terminals":[
+      {"address":"t4","name":"a","state":"finished"},{"address":"t5","name":"b","state":"live"},
+      {"address":"t6","name":"c","state":"live"},{"address":"t7","name":"d","state":"live"}]}' ;;
+  run)
+    launcher=${!#}
+    if [[ -n "${HC_LAUNCHER_DUMP:-}" ]]; then
+      cat "$launcher" >>"$HC_LAUNCHER_DUMP"
+      profile=$(sed -n 's/.*sandbox-exec -f \([^ ]*\.sb\).*/\1/p' "$launcher")
+      [[ -n "$profile" ]] && cat "$profile" >>"$HC_LAUNCHER_DUMP"
+    fi
+    printf '{"address":"t%s","agent":"launch.sh","state":"live","turn":0}\n' "$$" ;;
+  wait)
+    printf '{"children":[],"ended":true,"reason":"status","status":"idle","terminal":"%s","turn":0}\n' "$2" ;;
+  send)
+    text=${!#}
+    if [[ "${HC_STUB_MODE:-ok}" == noreport ]]; then
+      printf '{"started":true,"status":"idle","turn":0,"wait":{"children":[],"ended":true,"reason":"status","status":"idle","terminal":"%s","turn":1}}\n' "$2"
+      exit 0
+    fi
+    outfile=$(printf '%s\n' "$text" | sed -n 's/.*complete report to \([^ ]*\) .*/\1/p')
+    [[ -n "$outfile" ]] && printf 'REPORT\n' >"$outfile"
+    printf '{"started":true,"status":"idle","turn":0,"wait":{"children":[],"ended":true,"reason":"status","status":"done","terminal":"%s","turn":1}}\n' "$2" ;;
+  read) printf 'TERMINAL TRANSCRIPT for %s\n' "$2" ;;
+  kill|rm|label) printf '{}\n' ;;
+  *) printf '{}\n' ;;
+esac
+STUB
+
+cat >"$tmp/bin/claude" <<'STUB'
+#!/usr/bin/env bash
+printf 'headless claude ran\n' >>"${HEADLESS_MARKER:-/dev/null}"
+env | grep -E '^(HC|HERDR)_' >>"${HEADLESS_ENV:-/dev/null}"
+printf '%s\n' '{"type":"result","subtype":"success","is_error":false,"result":"OK"}'
+STUB
+cp "$tmp/bin/claude" "$tmp/bin/codex"
+chmod +x "$tmp/bin"/*
+
+run_id=$("$PEER" run-id)
+hc_env=( HC_TERMINAL_ID=t1 HC_TERMINAL_SOCKET=/stub/core.sock )  # inherited; hc decides liveness
+
+fanout() {  # STAGE EXTRA-ENV...
+  local stage=$1; shift
+  local dir; dir=$("$PEER" path subject "$stage" --run "$run_id" -C "$tmp")
+  HC_CALLS="$tmp/calls.$stage" \
+    env "${hc_env[@]}" "$@" PEER_REGISTRY="$tmp/registry.yaml" PATH="$tmp/bin:$PATH" \
+    "$PEER" -d "$dir" -C "$tmp" --peers paneable,paneable-two --cap 30 'ping' 2>"$tmp/err.$stage"
+}
+
+# --- peer hc reports the surface a fan-out started now would use ------------------------
+surface() {  # EXTRA-ENV...
+  HC_CALLS="$tmp/calls.surface" \
+    env "${hc_env[@]}" "$@" PEER_REGISTRY="$tmp/registry.yaml" PATH="$tmp/bin:$PATH" \
+    "$PEER" hc 2>/dev/null
+}
+[[ "$(surface)" == "$(printf 'terminals\tedit')" ]]
+check "peer hc names the caller's workspace the terminals join" $?
+
+! grep -q '^run' "$tmp/calls.surface"
+check 'peer hc starts no terminal' $?
+
+[[ "$(surface HC_STUB_MODE=stale)" == "$(printf 'headless\t-')" ]] \
+  && [[ "$(surface PEER_DISPATCH=cli)" == "$(printf 'headless\t-')" ]]
+check 'peer hc reports headless for a stale terminal and for the opt-out' $?
+
+# --- peer hc clean removes settled peer terminals, and only those -----------------------
+cleaned=$(HC_CALLS="$tmp/calls.clean" \
+  env "${hc_env[@]}" PEER_REGISTRY="$tmp/registry.yaml" PATH="$tmp/bin:$PATH" \
+  "$PEER" hc clean 2>"$tmp/err.clean")
+[[ "$cleaned" == "$(printf 'removed\tt4\tpeer-subject-done\nremoved\tt7\tpeer-subject-quiet')" ]]
+check 'peer hc clean removes the settled peer terminals' $?
+
+grep -qx 'ls --all --json --label source=peer' "$tmp/calls.clean" \
+  && ! grep -qE '^(kill|rm) t(1|5|6)$' "$tmp/calls.clean"
+check 'peer hc clean lists only peer terminals and spares working or blocked ones' $?
+
+# --- a fan-out from inside an hc terminal runs each peer in its own terminal ------------
+manifest=$(fanout panes HEADLESS_MARKER="$marks/headless.panes")
+calls="$tmp/calls.panes"
+
+(( $(grep -c '^run ' "$calls") == 2 ))
+check 'each peer gets its own terminal' $?
+
+grep '^run ' "$calls" | grep -F -- '--name paneable-panes ' \
+  | grep -F -- "--cwd $tmp " | grep -F -- '--label source=peer --label peer=paneable --label role=reviewer --label round=peer-subject-panes --label ws=edit -- ' \
+  | grep -qF -- '--bg --no-notify'
+check "a peer terminal is a quiet background child labelled with the caller's ws, its round and id" $?
+
+[[ ! -s "$marks/headless.panes" ]]
+check 'no headless harness process runs when terminals are available' $?
+
+grep -qF "$(printf 'paneable\tok')" <<< "$manifest" \
+  && grep -qF "$(printf 'paneable-two\tok')" <<< "$manifest"
+check 'a terminal peer that writes its report reports ok' $?
+
+[[ -s "$tmp/.tropos/peer/subject/$run_id/panes/paneable.yaml" ]]
+check 'the report the terminal agent wrote is the published report' $?
+
+[[ -s "$tmp/.tropos/peer/subject/$run_id/panes/paneable.prompt.md" ]]
+check 'a positional prompt is materialized beside the report' $?
+
+prompt_dir=$("$PEER" path subject prompt-file --run "$run_id" -C "$tmp")
+printf 'assignment from a caller file\n' >"$prompt_dir/prompt.md"
+HC_CALLS="$tmp/calls.prompt-file" \
+  env "${hc_env[@]}" PEER_REGISTRY="$tmp/registry.yaml" PATH="$tmp/bin:$PATH" \
+  "$PEER" -d "$prompt_dir" -C "$tmp" --peers paneable --cap 30 \
+  --prompt-file "$prompt_dir/prompt.md" >/dev/null 2>"$tmp/err.prompt-file"
+grep '^send ' "$tmp/calls.prompt-file" | grep -qF "Read $prompt_dir/prompt.md in full" \
+  && [[ ! -e "$prompt_dir/paneable.prompt.md" ]]
+check "a caller's prompt file is used where it lies" $?
+
+grep -q '^run .* -- .*launch\.sh$' "$calls"
+check 'each terminal is started through a generated launcher script' $?
+
+grep '^send ' "$calls" | grep -q -- '--wait --timeout 30 ' \
+  && grep '^send ' "$calls" \
+  | grep -qF 'complete report to '"$tmp"'/.tropos/peer/subject/'"$run_id"'/panes/paneable.yaml'
+check 'the terminal agent is told where to write its report, bounded by the cap' $?
+
+[[ "$(grep -E '^kill t[0-9]+$' "$calls" | cut -d' ' -f2 | sort -u)" \
+   == "$(grep -E '^rm t[0-9]+$' "$calls" | cut -d' ' -f2 | sort -u)" ]] \
+  && (( $(grep -cE '^rm t[0-9]+$' "$calls") == 2 ))
+check 'a round kills and removes its own terminals' $?
+
+fanout keep PEER_HC_KEEP=1 >/dev/null
+! grep -qE '^(kill|rm) ' "$tmp/calls.keep"
+check 'PEER_HC_KEEP=1 keeps the terminals of a clean round' $?
+
+# --- the reviewer sandbox survives the move into a terminal -----------------------------
+fanout reviewer-sandbox HC_LAUNCHER_DUMP="$tmp/launchers.reviewer" >/dev/null
+grep -qF 'sandbox-exec -f' "$tmp/launchers.reviewer" \
+  && grep -qF "$tmp/.tropos/peer/subject/$run_id/reviewer-sandbox" "$tmp/launchers.reviewer"
+check 'a terminal reviewer launches behind a profile that opens only its stage directory' $?
+
+grep -qE 'enabled[\\"]*:false' "$tmp/launchers.reviewer"
+check 'a terminal claude reviewer runs its shell under the reviewer profile alone' $?
+
+fanout_one() {  # STAGE ROLE EXTRA-ENV...
+  local stage=$1 role=$2; shift 2
+  local dir; dir=$("$PEER" path subject "$stage" --run "$run_id" -C "$tmp")
+  HC_CALLS="$tmp/calls.$stage" \
+    env "${hc_env[@]}" "$@" PEER_REGISTRY="$tmp/registry.yaml" PATH="$tmp/bin:$PATH" \
+    "$PEER" -d "$dir" -C "$tmp" --peers paneable --agent "$role" --cap 30 'ping' 2>"$tmp/err.$stage"
+}
+fanout_one tester-sandbox tester HC_LAUNCHER_DUMP="$tmp/launchers.tester" >/dev/null
+! grep -qF 'sandbox-exec' "$tmp/launchers.tester"
+check 'a terminal tester keeps write access to its work tree' $?
+
+grep -qF 'claude' "$tmp/launchers.tester" && ! grep -qE 'enabled[\\"]*:false' "$tmp/launchers.tester"
+check 'a terminal claude tester keeps its own sandbox settings' $?
+
+# --- a terminal that produces no report is not an ok row --------------------------------
+started=$SECONDS
+manifest=$(fanout noreport HC_STUB_MODE=noreport)
+elapsed=$(( SECONDS - started ))
+! grep -qF "$(printf '\tok\t')" <<< "$manifest" \
+  && grep -qF "$(printf 'paneable\t')" <<< "$manifest"
+check 'a terminal that writes no report never reports ok' $?
+
+grep -qF 'produced no report' "$tmp/err.noreport"
+check 'the missing report names the terminal it was expected from' $?
+
+(( elapsed < 25 ))  # cap is 30; a settled agent must not hold the terminal for the rest of it
+check 'a settled agent that wrote nothing gives up long before the cap' $?
+
+grep -qE '^rm t[0-9]+$' "$tmp/calls.noreport"
+check 'a round with a failed peer still removes its terminals' $?
+
+grep -qF 'TERMINAL TRANSCRIPT' "$tmp/.tropos/peer/subject/$run_id/noreport/paneable.terminal.log" \
+  && grep -qF 'terminal transcript is at' "$tmp/err.noreport"
+check "a failed peer's transcript outlives its terminal as a file" $?
+
+[[ ! -e "$tmp/.tropos/peer/subject/$run_id/panes/paneable.terminal.log" ]]
+check 'a peer that reported leaves no terminal log behind' $?
+
+# --- opt-out and absence both fall back to headless dispatch ----------------------------
+manifest=$(fanout optout PEER_DISPATCH=cli HEADLESS_MARKER="$marks/headless.optout")
+[[ ! -s "$tmp/calls.optout" ]] && [[ -s "$marks/headless.optout" ]]
+check 'PEER_DISPATCH=cli forces the headless path inside an hc terminal' $?
+
+yq '.defaults.dispatch = "cli"' "$tmp/registry.yaml" > "$tmp/registry.cli.yaml"
+[[ "$(HC_CALLS="$tmp/calls.surface" env "${hc_env[@]}" PEER_REGISTRY="$tmp/registry.cli.yaml" \
+      PATH="$tmp/bin:$PATH" "$PEER" hc 2>/dev/null)" == "$(printf 'headless\t-')" ]] \
+  && [[ "$(HC_CALLS="$tmp/calls.surface" env "${hc_env[@]}" PEER_DISPATCH=hc \
+      PEER_REGISTRY="$tmp/registry.cli.yaml" PATH="$tmp/bin:$PATH" "$PEER" hc 2>/dev/null)" == "$(printf 'terminals\tedit')" ]]
+check 'registry defaults.dispatch selects the surface, and PEER_DISPATCH overrides it' $?
+
+dir=$("$PEER" path subject flag --run "$run_id" -C "$tmp")
+manifest=$(HC_CALLS="$tmp/calls.flag" HEADLESS_MARKER="$marks/headless.flag" \
+  env "${hc_env[@]}" PEER_REGISTRY="$tmp/registry.yaml" PATH="$tmp/bin:$PATH" \
+  "$PEER" -d "$dir" -C "$tmp" --peers paneable,paneable-two --cap 30 --dispatch cli 'ping' 2>"$tmp/err.flag")
+[[ ! -s "$tmp/calls.flag" ]] && [[ -s "$marks/headless.flag" ]]
+check '--dispatch cli forces the headless path inside an hc terminal' $?
+
+dir=$("$PEER" path subject env --run "$run_id" -C "$tmp")
+HEADLESS_ENV="$marks/env.cli" HC_CALLS="$tmp/calls.env" env "${hc_env[@]}" HERDR_PANE_ID=w1:p1 \
+  PEER_REGISTRY="$tmp/registry.yaml" PATH="$tmp/bin:$PATH" \
+  "$PEER" -d "$dir" -C "$tmp" --peers paneable --cap 30 --dispatch cli 'ping' >/dev/null 2>"$tmp/err.env"
+[[ -e "$marks/env.cli" && ! -s "$marks/env.cli" ]]
+check 'a headless peer cannot report its session as the caller terminal' $?
+
+HC_CALLS="$tmp/calls.bad" env "${hc_env[@]}" PEER_REGISTRY="$tmp/registry.yaml" PATH="$tmp/bin:$PATH" \
+  "$PEER" -d "$dir" -C "$tmp" --peers paneable --dispatch tmux 'ping' >/dev/null 2>"$tmp/err.bad"
+[[ $? -eq 2 ]] && grep -q "dispatch must be hc or cli" "$tmp/err.bad"
+check 'an unknown dispatch value is a usage error' $?
+
+manifest=$(fanout stale HC_STUB_MODE=stale HEADLESS_MARKER="$marks/headless.stale")
+grep -qx 'get t1 --json' "$tmp/calls.stale" \
+  && ! grep -q '^run ' "$tmp/calls.stale" \
+  && [[ -s "$marks/headless.stale" ]]
+check 'an inherited HC_TERMINAL_ID with no live terminal falls back to headless' $?
+
+dir=$("$PEER" path subject outside --run "$run_id" -C "$tmp")
+HEADLESS_MARKER="$marks/headless.outside" HC_CALLS="$tmp/calls.outside" \
+  env -u HC_TERMINAL_ID -u HC_TERMINAL_SOCKET \
+  PEER_REGISTRY="$tmp/registry.yaml" PATH="$tmp/bin:$PATH" \
+  "$PEER" -d "$dir" -C "$tmp" --peers paneable --cap 30 'ping' >/dev/null 2>"$tmp/err.outside"
+[[ ! -s "$tmp/calls.outside" ]] && [[ -s "$marks/headless.outside" ]]
+check 'a peer called outside hc never touches the hc CLI' $?
+
+printf '\n%s\n' "$( ((fails)) && echo "$fails failing" || echo 'all passing')"
+exit $(( fails > 0 ))

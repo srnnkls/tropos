@@ -3,11 +3,11 @@
 # requires-python = ">=3.12"
 # dependencies = ["pydantic>=2.7", "pyyaml>=6"]
 # ///
-"""Print the sweep inventory of herdr projects as one JSON document.
+"""Print the sweep inventory of hc agent projects as one JSON document.
 
 Usage: inventory [PROJECT_PATH ...]
 
-Without paths, every project holding a herdr agent is inventoried.
+Without paths, every project holding an agent in a local hc terminal is inventoried.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 import subprocess
 import sys
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -25,16 +25,16 @@ from typing import Annotated, Literal, NewType
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, NonNegativeInt, TypeAdapter
 
-PaneId = NewType("PaneId", str)
+TerminalAddress = NewType("TerminalAddress", str)
 SessionId = NewType("SessionId", str)
 BranchName = NewType("BranchName", str)
-WorkspaceId = NewType("WorkspaceId", str)
 
-AgentStatus = Literal["idle", "working", "blocked", "done", "unknown"]
+AgentStatus = Literal["idle", "working", "blocked", "done", "error", "unknown"]
 PullRequestState = Literal["OPEN", "CLOSED", "MERGED"]
 
 GITHUB_REMOTE = re.compile(r"github\.com[:/](?P<repo>[^/\s]+/[^/\s]+?)(?:\.git)?$")
 PULL_REQUEST_LIMIT = 1000
+MEMEX_SOURCES = {"claude-code": "claude"}
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -52,24 +52,21 @@ class Tracked:
 
 
 @dataclass(frozen=True, kw_only=True)
-class Unindexed:
-    session_id: SessionId
-    kind: Literal["unindexed"] = "unindexed"
-
-
-@dataclass(frozen=True, kw_only=True)
 class Untracked:
     kind: Literal["untracked"] = "untracked"
 
 
-Tracking = Annotated[Tracked | Unindexed | Untracked, Field(discriminator="kind")]
+Tracking = Annotated[Tracked | Untracked, Field(discriminator="kind")]
 
 
 @dataclass(frozen=True, kw_only=True)
 class Agent:
-    pane_id: PaneId
+    address: TerminalAddress
+    name: str | None
+    ws: str | None
     harness: str
     status: AgentStatus
+    status_since: datetime | None
     directory: Path
     tracking: Tracking
 
@@ -93,7 +90,6 @@ class Worktree:
     path: Path
     head: WorktreeHead
     uncommitted_entries: NonNegativeInt
-    workspace_id: WorkspaceId | None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -182,38 +178,43 @@ class Wire(BaseModel):
     model_config = ConfigDict(frozen=True, extra="ignore")
 
 
-class HerdrAgentSession(Wire):
-    value: SessionId
-
-
-class HerdrAgent(Wire):
-    pane_id: PaneId
+class HcListedTerminal(Wire):
+    address: TerminalAddress
     agent: str
-    agent_status: AgentStatus = "unknown"
+
+
+class HcTerminalList(Wire):
+    terminals: tuple[HcListedTerminal, ...] = ()
+
+
+class HcStatus(Wire):
+    state: str
+
+
+class HcForeground(Wire):
     cwd: Path
-    agent_session: HerdrAgentSession | None = None
 
 
-class HerdrAgentList(Wire):
-    agents: tuple[HerdrAgent, ...]
+class HcTerminal(Wire):
+    address: TerminalAddress
+    name: str | None = None
+    harness: str = "unknown"
+    cwd: Path
+    labels: dict[str, str] = {}
+    reported: bool = False
+    status: HcStatus | None = None
+    status_ms: int | None = None
+    foreground: HcForeground | None = None
 
-
-class HerdrWorktree(Wire):
-    path: Path
-    open_workspace_id: WorkspaceId | None = None
-
-
-class HerdrWorktreeList(Wire):
-    worktrees: tuple[HerdrWorktree, ...] = ()
-
-
-class HerdrResponse[T](Wire):
-    result: T
+    @property
+    def directory(self) -> Path:
+        return self.foreground.cwd if self.foreground else self.cwd
 
 
 class MemexSession(Wire):
     source: str
     session_id: SessionId
+    cwd: Path | None = None
     last_at: datetime
     resume_cmd: str
 
@@ -268,41 +269,59 @@ class RepositorySnapshot:
     merged: frozenset[BranchName]
     pull_requests: tuple[GhPullRequest, ...]
     worktrees: tuple[GitWorktree, ...]
-    herdr_worktrees: tuple[HerdrWorktree, ...]
     scopes: tuple[Scope, ...]
     tool_state: tuple[ToolState, ...]
     slot_problems: tuple[SlotProblem, ...]
     previous_handoff: Path | None
 
 
-def track(agent: HerdrAgent, sessions: Mapping[SessionId, Session]) -> Agent:
-    tracking: Tracked | Unindexed | Untracked
-    match agent.agent_session:
-        case None:
-            tracking = Untracked()
-        case HerdrAgentSession(value=session_id) if session_id in sessions:
-            tracking = Tracked(session=sessions[session_id])
-        case HerdrAgentSession(value=session_id):
-            tracking = Unindexed(session_id=session_id)
+def agent_of(terminal: HcTerminal, session: Session | None) -> Agent:
     return Agent(
-        pane_id=agent.pane_id,
-        harness=agent.agent,
-        status=agent.agent_status,
-        directory=agent.cwd,
-        tracking=tracking,
+        address=terminal.address,
+        name=terminal.name,
+        ws=terminal.labels.get("ws"),
+        harness=terminal.harness,
+        status=agent_status(terminal.status),
+        status_since=(
+            datetime.fromtimestamp(terminal.status_ms / 1000, UTC)
+            if terminal.status_ms is not None
+            else None
+        ),
+        directory=terminal.directory,
+        tracking=Tracked(session=session) if session else Untracked(),
     )
 
 
-def latest_sessions(rows: Iterable[MemexSession]) -> dict[SessionId, Session]:
-    latest: dict[SessionId, Session] = {}
-    for row in sorted(rows, key=lambda row: row.last_at):
-        latest[row.session_id] = Session(
-            harness=row.source,
-            session_id=row.session_id,
-            last_turn_at=row.last_at,
-            resume_command=row.resume_cmd,
-        )
-    return latest
+def agent_status(status: HcStatus | None) -> AgentStatus:
+    match status:
+        case HcStatus(state="idle"):
+            return "idle"
+        case HcStatus(state="working"):
+            return "working"
+        case HcStatus(state="blocked"):
+            return "blocked"
+        case HcStatus(state="done"):
+            return "done"
+        case HcStatus(state="error"):
+            return "error"
+        case _:
+            return "unknown"
+
+
+def session_in(rows: Iterable[MemexSession], directory: Path) -> Session | None:
+    row = max(
+        (row for row in rows if row.cwd == directory),
+        key=lambda row: row.last_at,
+        default=None,
+    )
+    if row is None:
+        return None
+    return Session(
+        harness=row.source,
+        session_id=row.session_id,
+        last_turn_at=row.last_at,
+        resume_command=row.resume_cmd,
+    )
 
 
 def merge_of(
@@ -321,22 +340,16 @@ def merge_of(
     return Unmerged(open_pull_request=open_pr.url if open_pr else None)
 
 
-def worktree_of(git: GitWorktree, workspaces: Mapping[Path, WorkspaceId]) -> Worktree:
+def worktree_of(git: GitWorktree) -> Worktree:
     return Worktree(
         path=git.path,
         head=OnBranch(branch=git.branch) if git.branch else Detached(),
         uncommitted_entries=git.uncommitted_entries,
-        workspace_id=workspaces.get(git.path),
     )
 
 
 def project_of(snapshot: RepositorySnapshot, agents: tuple[Agent, ...]) -> Project:
     checked_out = {wt.branch: wt.path for wt in snapshot.worktrees if wt.branch}
-    workspaces = {
-        worktree.path: worktree.open_workspace_id
-        for worktree in snapshot.herdr_worktrees
-        if worktree.open_workspace_id
-    }
     return Project(
         root=snapshot.root,
         default_branch=snapshot.default_branch,
@@ -353,7 +366,7 @@ def project_of(snapshot: RepositorySnapshot, agents: tuple[Agent, ...]) -> Proje
             )
             for ref in snapshot.refs
         ),
-        worktrees=tuple(worktree_of(git, workspaces) for git in snapshot.worktrees),
+        worktrees=tuple(worktree_of(git) for git in snapshot.worktrees),
         scopes=snapshot.scopes,
         tool_state=snapshot.tool_state,
         slot_problems=snapshot.slot_problems,
@@ -418,23 +431,46 @@ def try_run(*args: str, cwd: Path | None = None) -> str | None:
         return None
 
 
-def herdr[T](result: type[T], *args: str) -> T:
-    return HerdrResponse[result].model_validate_json(run("herdr", *args)).result
+def hc[T](result: type[T], *args: str) -> T:
+    return TypeAdapter(result).validate_json(run("hc", *args, "--json"))
 
 
-def read_agents() -> tuple[HerdrAgent, ...]:
-    return herdr(HerdrAgentList, "agent", "list", "--flat").agents
+def read_terminals() -> tuple[HcTerminal, ...]:
+    local = [
+        listed
+        for listed in hc(HcTerminalList, "ls").terminals
+        if "/" not in listed.address
+    ]
+    with ThreadPoolExecutor() as pool:
+        terminals = pool.map(
+            lambda listed: hc(HcTerminal, "get", listed.address).model_copy(
+                update={"harness": listed.agent}
+            ),
+            local,
+        )
+    return tuple(terminal for terminal in terminals if terminal.reported)
 
 
-def read_sessions(session_ids: Iterable[SessionId]) -> dict[SessionId, Session]:
-    flags = [arg for session_id in session_ids for arg in ("--session-id", session_id)]
-    if not flags:
-        return {}
-    output = run("memex", "sessions", "--non-interactive", *flags)
-    return latest_sessions(
-        MemexSession.model_validate_json(line)
-        for line in output.splitlines()
-        if line.startswith("{")
+def read_session(terminal: HcTerminal) -> Session | None:
+    output = try_run(
+        "memex",
+        "sessions",
+        "--non-interactive",
+        "--no-update-check",
+        "--cwd",
+        str(terminal.directory),
+        "--source",
+        MEMEX_SOURCES.get(terminal.harness, terminal.harness),
+    )
+    if output is None:
+        return None
+    return session_in(
+        (
+            MemexSession.model_validate_json(line)
+            for line in output.splitlines()
+            if line.startswith("{")
+        ),
+        terminal.directory,
     )
 
 
@@ -513,10 +549,6 @@ def read_worktrees(root: Path) -> tuple[GitWorktree, ...]:
     return tuple(worktrees)
 
 
-def read_herdr_worktrees(root: Path) -> tuple[HerdrWorktree, ...]:
-    return herdr(HerdrWorktreeList, "worktree", "list", "--cwd", str(root)).worktrees
-
-
 def read_scopes(root: Path) -> tuple[Scope, ...]:
     return tuple(
         Scope(
@@ -569,7 +601,6 @@ def read_snapshot(root: Path) -> RepositorySnapshot:
         merged=frozenset(BranchName(name) for name in merged.splitlines()),
         pull_requests=read_pull_requests(root),
         worktrees=read_worktrees(root),
-        herdr_worktrees=read_herdr_worktrees(root),
         scopes=read_scopes(root),
         tool_state=tool_state,
         slot_problems=slot_problems,
@@ -585,17 +616,16 @@ def read_project(root: Path, agents: tuple[Agent, ...]) -> ProjectInventory:
 
 def read_inventory(requested: tuple[Path, ...]) -> Inventory:
     run("memex", "index", "--non-interactive")
-    herdr_agents = read_agents()
-    sessions = read_sessions(
-        agent.agent_session.value for agent in herdr_agents if agent.agent_session
-    )
+    terminals = read_terminals()
+    with ThreadPoolExecutor() as pool:
+        sessions = pool.map(read_session, terminals)
     by_root: dict[Path, list[Agent]] = {
         read_project_root(path): [] for path in requested
     }
-    for herdr_agent in herdr_agents:
-        root = read_project_root(herdr_agent.cwd)
+    for terminal, session in zip(terminals, sessions, strict=True):
+        root = read_project_root(terminal.directory)
         if not requested or root in by_root:
-            by_root.setdefault(root, []).append(track(herdr_agent, sessions))
+            by_root.setdefault(root, []).append(agent_of(terminal, session))
     with ThreadPoolExecutor() as pool:
         projects = pool.map(
             lambda item: read_project(item[0], tuple(item[1])), sorted(by_root.items())

@@ -14,7 +14,7 @@ henia:
       - label: Resolved routes
         command: peer route show -C . 2>/dev/null || true
       - label: Dispatch surface
-        command: peer herdr 2>/dev/null || true
+        command: peer hc 2>/dev/null || true
   targets:
     codex:
       openai:
@@ -77,16 +77,16 @@ The caller owns the report schema. Read every `ok` file; others are empty. Exit 
 - Preflight checks model and provider; with an unreadable or stale model list it dispatches anyway, never `misconfig`.
 - After any denial in a fan-out, sibling `misconfig` and `auth` rows become `blocked` until an unrestricted re-run.
 
-## Herdr pane dispatch
+## hc terminal dispatch
 
-Surface precedence: `--dispatch`, `PEER_DISPATCH`, registry `defaults.dispatch`, `herdr`. `cli` runs headless. `herdr` runs peers visibly in the `peer-review` session (`herdr session attach peer-review`), else headless when no live pane exists or the session or `workspace create` fails; `HERDR_ENV` does not decide. `peer herdr` reports the current surface. Manifest, statuses, exits match headless.
+Surface precedence: `--dispatch`, `PEER_DISPATCH`, registry `defaults.dispatch`, `hc`. `cli` runs headless. `hc` runs each peer visibly in its own hc terminal when the caller runs in a live one (`hc get "$HC_TERMINAL_ID"`), else headless; an inherited `HC_TERMINAL_ID` does not decide. `peer hc` reports the current surface and the caller's `ws`. Manifest, statuses, exits match headless.
 
-- Workspace per round `peer-<subject>-<stage>`, tab per peer id.
-- Pane agents read the prompt file and write `{peer-id}.yaml`; positional prompts are materialized beside it.
-- Reviewer panes: read-only except the stage directory.
+- A peer terminal is a child of the caller's (`hc run --bg --no-notify`), named `<peer-id>-<stage>`, labelled `source=peer`, `peer`, `role`, `round=peer-<subject>-<stage>` and the caller's `ws`.
+- Terminal agents read the prompt file and write `{peer-id}.yaml`; positional prompts are materialized beside it.
+- Reviewer terminals: read-only except the stage directory.
 - Peer reports approval or question dialogs, never answers them.
-- A peer without a report leaves `{peer-id}.pane.log`; read it. Rounds close their workspace unless `PEER_HERDR_KEEP=1`.
-- `peer herdr clean` removes settled `peer-` round workspaces, sparing working or blocked peers.
+- A peer without a report leaves `{peer-id}.terminal.log`; read it. Each peer's terminal is killed and removed after its round unless `PEER_HC_KEEP=1`.
+- `peer hc clean` removes settled `source=peer` terminals, sparing working or blocked peers.
 
 ::::head
 
