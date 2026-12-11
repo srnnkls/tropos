@@ -29,6 +29,9 @@ want_out() {  # NAME PATTERN -- CMD...
   [[ "$out" =~ $pat ]] && ok "$name" || bad "$name" "output ${out:-<empty>} !~ $pat"
 }
 
+# The fixture repository stays apart from any git that invoked the test and from user and system configuration.
+mapfile -t git_locals < <(git rev-parse --local-env-vars) && unset "${git_locals[@]}"
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 mkdir -p "$tmp/repo" && git -C "$tmp/repo" init -q 2>/dev/null
 pristine_exclude=$(cat "$tmp/repo/.git/info/exclude" 2>/dev/null)   # git seeds a template here
 
