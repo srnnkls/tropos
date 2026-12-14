@@ -42,20 +42,20 @@
       },
     },
     origins = {
-      "concurrency.cancel-in-progress" = "ci/ci.outputs.\".github/workflows/ci.yml\".concurrency.cancel-in-progress",
-      "concurrency.group" = "ci/ci.outputs.\".github/workflows/ci.yml\".concurrency.group",
-      "jobs.gate.runs-on" = "ci/ci.outputs.\".github/workflows/ci.yml\".jobs.gate.runs-on",
-      "jobs.gate.steps" = "ci/ci.outputs.\".github/workflows/ci.yml\".jobs.gate.steps",
-      "jobs.gate.strategy" = "ci/ci.outputs.\".github/workflows/ci.yml\".jobs.gate.strategy",
-      "jobs.gate.timeout-minutes" = "ci/ci.outputs.\".github/workflows/ci.yml\".jobs.gate.timeout-minutes",
-      name = "ci/ci.outputs.\".github/workflows/ci.yml\".name",
-      on = "ci/ci.outputs.\".github/workflows/ci.yml\".on",
-      "permissions.contents" = "ci/ci.outputs.\".github/workflows/ci.yml\".permissions.contents",
+      "concurrency.cancel-in-progress" = "github-actions/github-actions.outputs.\".github/workflows/ci.yml\".concurrency.cancel-in-progress",
+      "concurrency.group" = "github-actions/github-actions.outputs.\".github/workflows/ci.yml\".concurrency.group",
+      "jobs.gate.runs-on" = "github-actions/github-actions.outputs.\".github/workflows/ci.yml\".jobs.gate.runs-on",
+      "jobs.gate.steps" = "github-actions/github-actions.outputs.\".github/workflows/ci.yml\".jobs.gate.steps",
+      "jobs.gate.strategy" = "github-actions/github-actions.outputs.\".github/workflows/ci.yml\".jobs.gate.strategy",
+      "jobs.gate.timeout-minutes" = "github-actions/github-actions.outputs.\".github/workflows/ci.yml\".jobs.gate.timeout-minutes",
+      name = "github-actions/github-actions.outputs.\".github/workflows/ci.yml\".name",
+      on = "github-actions/github-actions.outputs.\".github/workflows/ci.yml\".on",
+      "permissions.contents" = "github-actions/github-actions.outputs.\".github/workflows/ci.yml\".permissions.contents",
     },
     registries = {
-      ci = {
+      github-actions = {
         registry = "loqui",
-        commit = "613f0bbcd3a9f2598792655d254e027bc9f57b81",
+        commit = "987a047bd51accac270fcb69d7e9d070600a5b40",
       },
     },
     sources = {
@@ -72,40 +72,14 @@
   },
   ".loqui/check-pins.py" = {
     registries = {
-      mise = {
+      check-pins = {
         registry = "loqui",
-        commit = "613f0bbcd3a9f2598792655d254e027bc9f57b81",
+        commit = "987a047bd51accac270fcb69d7e9d070600a5b40",
       },
     },
     text = {
       hash = "480a2a784bb96e065e8f2ff06a92c99bc8c84e682a6010aff4eb955d80d99433",
-      origin = "mise/mise.outputs.\".loqui/check-pins.py\"",
-      source = 'registry,
-    },
-  },
-  ".loqui/hk/gate.pkl" = {
-    registries = {
-      hk = {
-        registry = "loqui",
-        commit = "613f0bbcd3a9f2598792655d254e027bc9f57b81",
-      },
-    },
-    text = {
-      hash = "89b5abc4026932fe2e1499c1f3daafb3322799309baf262f4b85a0c1816c75df",
-      origin = "hk/hk.gate",
-      source = 'registry,
-    },
-  },
-  ".loqui/hk/languages.pkl" = {
-    registries = {
-      hk = {
-        registry = "loqui",
-        commit = "613f0bbcd3a9f2598792655d254e027bc9f57b81",
-      },
-    },
-    text = {
-      hash = "14305b4e7b3bd3813d2e6f976e1134cb8ad808a167e33e0e5c15f0ed66891b15",
-      origin = "hk/hk.outputs.\".loqui/hk/languages.pkl\"",
+      origin = "check-pins/check-pins.script",
       source = 'registry,
     },
   },
@@ -113,7 +87,7 @@
     registries = {
       license = {
         registry = "loqui",
-        commit = "613f0bbcd3a9f2598792655d254e027bc9f57b81",
+        commit = "987a047bd51accac270fcb69d7e9d070600a5b40",
       },
     },
     text = {
@@ -127,7 +101,7 @@
     registries = {
       license = {
         registry = "loqui",
-        commit = "613f0bbcd3a9f2598792655d254e027bc9f57b81",
+        commit = "987a047bd51accac270fcb69d7e9d070600a5b40",
       },
     },
     text = {
@@ -135,6 +109,19 @@
       seeded = true,
       origin = "license/license.outputs.LICENSE-MIT",
       source = 'registry,
+    },
+  },
+  "hk.pkl" = {
+    registries = {
+      hk = {
+        registry = "loqui",
+        commit = "987a047bd51accac270fcb69d7e9d070600a5b40",
+      },
+    },
+    text = {
+      hash = "e2f1ac5a5e14868bedb6239ea7abfab0ccf10cff9931db533306cd1e6f6546ae",
+      origin = "hk/hk.outputs.\"hk.pkl\"",
+      source = 'project,
     },
   },
   "mise.toml" = {
@@ -175,7 +162,7 @@
     registries = {
       mise = {
         registry = "loqui",
-        commit = "613f0bbcd3a9f2598792655d254e027bc9f57b81",
+        commit = "987a047bd51accac270fcb69d7e9d070600a5b40",
       },
     },
     containers = {

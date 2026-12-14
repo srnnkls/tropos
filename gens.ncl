@@ -8,12 +8,17 @@ let loqui = import loqui in
 }
 & loqui.common
 & {
-  license = {
-    terms = 'MitOrApache2 {
-      holder = "Sören Nikolaus",
-      year = "2026",
+  license.terms = 'MitOrApache2 { holder = "Sören Nikolaus", year = "2026" },
+  hk.layers.tropos = {
+    fast.henia-lint = {
+      glob = ["skills/**", "agents/**", "instructions/**", "henia.toml", "henia.lock"],
+      check = "henia lint",
     },
+    heavy.test = { check = "mise run test", exclusive = true },
   },
 }
-& { ci.workflow.jobs.gate.strategy.matrix.os = ["macos-latest"] }
-& { ci.setup.bash = { name = "Install bash 5, which peer needs", run = "brew install bash" } }
+& loqui.ci
+& {
+  github-actions.workflow.jobs.gate.strategy.matrix.os = ["macos-latest"],
+  github-actions.setup.bash = { name = "Install bash 5, which peer needs", run = "brew install bash" },
+}
