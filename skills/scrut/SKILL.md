@@ -19,6 +19,7 @@ A scrut test is a Markdown document a reviewer reads top to bottom: prose states
 
 - Build every input inline, in a setup block right before the check that uses it: heredocs for files, plain `git`/`mkdir` for state. No data files beside the test.
 - An external fixture may only make the environment clean, stable and reproducible (isolated `HOME`, pinned config, fixed clock); it carries no test data.
+- The fixture runs as the document's shell, named in its frontmatter from the project's `scrut.dir` and `scrut.file`: `shell: tests/scrut/fixture` by default. It clears git's inherited repository variables and sets up the environment before every block; a sourced setup file lasts one block, since scrut starts each block in a fresh shell.
 - A block runs exactly one command, which may span `>` continuation lines; any further `$` line is read as expected output and fails.
 - Call the tool under test directly. No wrapper or checker script between the command and its output; assert on the real stdout and exit code (`[1]`), and append `2>&1` to assert on stderr.
 - One behavior per check, its setup kept short enough to read with it. Prose between blocks says what the next block proves.
