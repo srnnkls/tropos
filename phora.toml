@@ -26,3 +26,12 @@ include = ["skills/**", "henia.toml", "henia.lock", ".henia/harnesses/**", ".hen
 
 [offers.fas]
 root = "rules/fas"
+
+[sources.henia]
+repo = "srnnkls/henia"
+branch = "main"
+root = ".fas/rules"
+
+[targets.henia]
+path = "rules/fas/henia/shipped"
+sources.henia = { collapse = false }
