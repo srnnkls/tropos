@@ -4,6 +4,7 @@ __pycache__/
 *.local.*
 .worktrees/
 .tropos/
+/rules/fas/henia/shipped/
 /rules/fas/moira/
 /.henia/*
 !/.henia/harnesses/
