@@ -60,7 +60,7 @@
     registries = {
       github-actions = {
         registry = "loqui",
-        commit = "d4da3b867438552313df27379f8b6e93542ef928",
+        commit = "4b1c720cfb9a9ebf58bd014e63900822a3ff6cb9",
       },
     },
     sources = {
@@ -80,7 +80,7 @@
     registries = {
       license = {
         registry = "loqui",
-        commit = "d4da3b867438552313df27379f8b6e93542ef928",
+        commit = "4b1c720cfb9a9ebf58bd014e63900822a3ff6cb9",
       },
     },
     text = {
@@ -94,7 +94,7 @@
     registries = {
       license = {
         registry = "loqui",
-        commit = "d4da3b867438552313df27379f8b6e93542ef928",
+        commit = "4b1c720cfb9a9ebf58bd014e63900822a3ff6cb9",
       },
     },
     text = {
@@ -108,7 +108,7 @@
     registries = {
       hk = {
         registry = "loqui",
-        commit = "d4da3b867438552313df27379f8b6e93542ef928",
+        commit = "4b1c720cfb9a9ebf58bd014e63900822a3ff6cb9",
       },
     },
     text = {
@@ -162,7 +162,7 @@
     registries = {
       mise = {
         registry = "loqui",
-        commit = "d4da3b867438552313df27379f8b6e93542ef928",
+        commit = "4b1c720cfb9a9ebf58bd014e63900822a3ff6cb9",
       },
     },
     containers = {
@@ -174,6 +174,33 @@
       "tasks.test" = 'Members,
       "tasks.test.depends" = 'Set,
       tools = 'Members,
+    },
+  },
+  "tests/scrut/fixture" = {
+    registries = {
+      scrut = {
+        registry = "loqui",
+        commit = "4b1c720cfb9a9ebf58bd014e63900822a3ff6cb9",
+      },
+    },
+    text = {
+      hash = "6bff452f3d67ad6b4c6b59056701f71b8f35dd660dea3f7f14d26b50cd200028",
+      origin = "scrut/scrut.outputs.\"tests/scrut/fixture\"",
+      source = 'registry,
+    },
+  },
+  "tests/scrut/fixture.md" = {
+    registries = {
+      scrut = {
+        registry = "loqui",
+        commit = "4b1c720cfb9a9ebf58bd014e63900822a3ff6cb9",
+      },
+    },
+    text = {
+      hash = "c7136cd74f133278d950940460bd69487cb8b5950c63c58724c511e45e615bb2",
+      seeded = true,
+      origin = "scrut/scrut.outputs.\"tests/scrut/fixture.md\"",
+      source = 'registry,
     },
   },
 }
