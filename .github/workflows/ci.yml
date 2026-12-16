@@ -25,5 +25,8 @@ jobs:
         os:
           - macos-latest
     timeout-minutes: 30
+    env:
+      MISE_LOCKED: "1"
+      MISE_LOCKED_SCOPES: project
 permissions:
   contents: read
