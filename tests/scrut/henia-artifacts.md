@@ -1,3 +1,7 @@
+---
+shell: tests/scrut/fixture
+---
+
 # Compiled harness contracts
 
 A throwaway Phora consumer prepares this working tree the way a deployment

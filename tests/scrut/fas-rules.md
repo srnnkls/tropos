@@ -1,3 +1,7 @@
+---
+shell: tests/scrut/fixture
+---
+
 # FAS rules
 
 `fas eval` evaluates a Claude Code hook payload against `rules/fas` alone and
@@ -6,7 +10,7 @@ prints the context it injects, or `-` for none.
 ```scrut
 $ rules="$TESTDIR/../../rules/fas"; \
 > post() { jq -nc --arg c "$1" '{hook_event_name:"PostToolUse",tool_name:"Bash",tool_input:{command:$c}}' \
->   | fas eval --config "$rules" --global-config "$PWD/no-global" \
+>   | fas eval --config "$rules" \
 >   | jq -r '.hookSpecificOutput.additionalContext // "-"'; }
 ```
 

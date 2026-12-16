@@ -22,6 +22,10 @@ run = "scrut test tests/scrut/henia-artifacts.md"
 description = "Evaluate hook payloads against the FAS rules"
 run = "scrut test tests/scrut/fas-rules.md"
 
+[tasks."test:shell"]
+description = "Check the scrut suites' shell"
+run = "scrut test tests/scrut/fixture.md"
+
 [tasks."test:workflow-contracts"]
 description = "Validate workflow ownership and peer interfaces"
 run = """
