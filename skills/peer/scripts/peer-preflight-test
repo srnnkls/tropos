@@ -12,32 +12,20 @@ trap 'rm -rf "$tmp"' EXIT
 fails=0
 
 mkdir -p "$tmp/bin"
-cat >"$tmp/bin/pi" <<'STUB'
+cat >"$tmp/bin/omp" <<'STUB'
 #!/usr/bin/env bash
-for a in "$@"; do [[ "$a" == --list-models ]] || continue
+if [[ "${1:-}" == models && "${2:-}" == --json ]]; then
   case "$STUB_MODE" in
-    notice)
-      printf '%s\n' 'No models available. Use /login to log into a provider via OAuth or API key. See:' \
-        '  /opt/pi/node_modules/@earendil-works/pi-coding-agent/docs/providers.md' \
-        '  /opt/pi/node_modules/@earendil-works/pi-coding-agent/docs/models.md'
-      exit 0 ;;
-    table_other_provider)
-      printf '%s\n' 'provider  model  context  max-out  thinking  images' \
-        'openrouter  z-ai/glm-5.2  1.0M  131.1K  yes  no'
-      exit 0 ;;
-    table_other_model)
-      printf '%s\n' 'provider  model  context  max-out  thinking  images' \
-        'google-vertex  gemini-2.5-pro  1.0M  65.5K  yes  yes'
-      exit 0 ;;
-    table_match)
-      printf '%s\n' 'provider  model  context  max-out  thinking  images' \
-        'google-vertex  gemini-3.7-flash  1.0M  65.5K  yes  yes'
-      exit 0 ;;
+    empty)          printf '%s\n' '{"models":[]}' ;;
+    other_provider) printf '%s\n' '{"models":[{"provider":"openrouter","id":"z-ai/glm-5.2"}]}' ;;
+    other_model)    printf '%s\n' '{"models":[{"provider":"google-vertex","id":"gemini-2.5-pro"}]}' ;;
+    match)          printf '%s\n' '{"models":[{"provider":"google-vertex","id":"gemini-3.7-flash"}]}' ;;
   esac
-done
+  exit 0
+fi
 printf '%s\n' '{"type":"message_end","message":{"role":"assistant","stopReason":"stop","content":[{"type":"text","text":"OK"}]}}'
 STUB
-chmod +x "$tmp/bin/pi"
+chmod +x "$tmp/bin/omp"
 
 cat >"$tmp/bin/codex" <<'STUB'
 #!/usr/bin/env bash
@@ -74,7 +62,7 @@ check() {
   local name=$1 mode=$2 want_rc=$3 want_stderr=$4 reject_stderr=$5 rc err dir
   dir=$("$PEER" path preflight "$2" --run "$run" -C "$tmp")
   err=$(STUB_MODE="$mode" PATH="$tmp/bin:$PATH" \
-    "$PEER" pi -o "$dir/report.yaml" --provider google-vertex --model gemini-3.7-flash \
+    "$PEER" omp -o "$dir/report.yaml" --provider google-vertex --model gemini-3.7-flash \
     --cap 30 --idle 10 'ping' 2>&1 >/dev/null)
   rc=$?
   local bad=()
@@ -89,11 +77,11 @@ check() {
   fi
 }
 
-check 'credential-less login notice does not blame the registry' notice 0 \
-  'no provider table' 'fix the provider in'
-check 'absent provider in a real table is misconfig'  table_other_provider 2 "has no provider 'google-vertex'" ''
-check 'absent model in a real table is misconfig'     table_other_model    2 "does not offer model 'gemini-3.7-flash'" ''
-check 'matching provider and model dispatches'        table_match          0 '' 'peer:'
+check 'an empty model list does not blame the registry' empty 0 \
+  'omp listed no models' 'fix the provider in'
+check 'absent provider in the model list is misconfig'  other_provider 2 "has no provider 'google-vertex'" ''
+check 'absent model in the model list is misconfig'     other_model    2 "does not offer model 'gemini-3.7-flash'" ''
+check 'matching provider and model dispatches'           match          0 '' 'peer:'
 check_codex 'a catalog from the installed codex rejects an unlisted model' 0.159.2 yes
 check_codex 'a catalog left by an older codex does not reject a model'   0.154.0 no
 
