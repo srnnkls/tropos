@@ -8,7 +8,7 @@ Extract YAML from every reviewer output, including role extensions (`structural_
 
 ### 2. Group by Role
 
-Aggregate the results of all configured host-native and external agents within each [code review role](../../code/SKILL.md#review-roles) first.
+Aggregate the results of all configured host-native and external agents within each code review role (`henia show 'code#review-roles'`) first.
 
 ### 3. Merge Issues Within Role
 
@@ -20,7 +20,7 @@ Apply the same key across roles. Similar prose or a shared location alone does n
 
 ### 4.5 Triage for Validity
 
-The synthesizer, not the reviewer, dispositions every merged issue before gate aggregation, applying the canonical [finding bar](finding-bar.md):
+The synthesizer, not the reviewer, dispositions every merged issue before gate aggregation, applying the canonical finding bar (`henia show 'review.reference.finding-bar'`):
 
 - An execution finding missing `trigger` or `wrong_outcome` is schema-invalid and cannot fail a gate.
 - Accept a complete issue only when its failure mode is checkable against the reviewed artifact: an input that yields the wrong output, a check that cannot fire, or a false failure for a conformant implementation.
@@ -47,9 +47,9 @@ Route an admitted `needs decision:` finding to the user with its forcing constra
 
 ### 5. Aggregate Gates
 
-- Each role owns the gates the [code review roles](../../code/SKILL.md#review-roles) assign it.
+- Each role owns the gates the code review roles (`henia show 'code#review-roles'`) assign it.
 - A gate fails if any harness within the owning role fails it on an issue that cleared triage; record which harness(es) failed. A reported failure whose issues all landed in `residual` does not fail the gate; record it in `residual` with the reason.
-- Aggregate only reports admitted by the [canonical result gate](harnesses.md#results).
+- Aggregate only reports admitted by the canonical result gate (`henia show 'review.reference.harnesses#results'`).
 
 ### 6. Aggregate Severity
 

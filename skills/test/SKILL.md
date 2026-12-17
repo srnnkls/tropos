@@ -34,7 +34,7 @@ Watch a check fail for the requested missing behavior, add minimal production co
 
 ## Activation
 
-Use only within the [workflow boundary](../../instructions/AGENTS.md#workflow-boundary), or when an active implementation pipeline dispatches a tester or implementer.
+Use only within the Global Agent Contract's Workflow boundary, or when an active implementation pipeline dispatches a tester or implementer.
 
 ## Tester Budget
 
@@ -43,18 +43,18 @@ The dispatch prompt may lower these ceilings; raising them needs user authorizat
 - One test by default, three per task at most; merge assertions that exercise one failure mechanism.
 - At most two RED attempts and ten minutes total.
 - Use existing local test infrastructure, installed dependencies, and the smallest focused native command; no repository-wide suite when that command can falsify the behavior.
-- Keep each test self-contained: inputs built inline, the tool called directly. CLI tests follow [scrut](../scrut/SKILL.md).
+- Keep each test self-contained: inputs built inline, the tool called directly. CLI tests follow scrut (`henia show 'scrut'`).
 - Behavior not falsifiable within budget, or a test needing substitute infrastructure: return `status: gap` with the missing tool, requirement, or decision.
 
-Apply the [tester mutation boundary](../../agents/tester.md#boundary).
+Apply the Boundary section of the `tester` agent definition.
 
 ## Test Value Gate
 
-Apply [reference/failure-modes.md](reference/failure-modes.md) before writing tests and again before reporting RED.
+Apply `henia show 'test.reference.failure-modes'` before writing tests and again before reporting RED.
 
 ## RED
 
-Design the tests with the providers resolved for the task's domain per [dispatch resolution](../implement/reference/subagent-workflow.md#resolution). A dispatch names the domain; a direct :$test run names it from the task's files and requirements. Run the focused command and record the exact failure.
+Design the tests with the providers resolved for the task's domain per dispatch resolution (`henia show 'implement.reference.subagent-workflow#resolution'`). A dispatch names the domain; a direct :$test run names it from the task's files and requirements. Run the focused command and record the exact failure.
 
 Valid RED evidence:
 
@@ -74,6 +74,6 @@ Add no adjacent behavior, configurability, cleanup, or extra confidence run.
 
 ## Evidence
 
-Return the exact [tester report](reference/report.md) during RED. Implementers return the report owned by the [implementation workflow](../implement/reference/report.md).
+Return the exact tester report (`henia show 'test.reference.report'`) during RED. Implementers return the report owned by the implementation workflow (`henia show 'implement.reference.report'`).
 
 :::

@@ -31,7 +31,7 @@ henia:
 :::
 # peer
 
-Runner: `skills/peer/scripts/peer`, deployed by Phora to `~/.local/bin/peer`, reading the deployed skill's registry plus its [user layer](reference/routing.md#registry), and helpers (`PEER_HOME` overrides). Commands: `peer --help`, `peer route --help`.
+Runner: `skills/peer/scripts/peer`, deployed by Phora to `~/.local/bin/peer`, reading the deployed skill's registry plus its user layer (`henia show 'peer.reference.routing#registry'`), and helpers (`PEER_HOME` overrides). Commands: `peer --help`, `peer route --help`.
 
 ## Dispatch
 
@@ -93,7 +93,7 @@ Surface precedence: `--dispatch`, `PEER_DISPATCH`, registry `defaults.dispatch`,
 :::instruction{priority=high}
 ## Dispatch contract for skills
 
-Use the [routing contract](reference/routing.md) to interpret `peer list`, `peer get`, `peer defaults reviewers` and to select, validate, and dispatch routes. The caller owns composition; peer never requires a paired native spawn.
+Use the routing contract (`henia show 'peer.reference.routing'`) to interpret `peer list`, `peer get`, `peer defaults reviewers` and to select, validate, and dispatch routes. The caller owns composition; peer never requires a paired native spawn.
 
 Provenance is the result filename and manifest row; do not void a substantive report for a wrong self-declared id.
 :::
@@ -102,4 +102,4 @@ Provenance is the result filename and manifest row; do not void a substantive re
 
 ## Report triage
 
-An `ok` row proves only that a report exists. Apply the [finding bar](../review/reference/finding-bar.md) and [review synthesis](../review/reference/synthesis.md); peer has no admission, residual, or round policy.
+An `ok` row proves only that a report exists. Apply the finding bar (`henia show 'review.reference.finding-bar'`) and review synthesis (`henia show 'review.reference.synthesis'`); peer has no admission, residual, or round policy.

@@ -2,11 +2,11 @@
 
 ## Commit Hygiene
 
-The commit message explains why; the diff explains what. To split a dirty tree into separate commits, see [commands.md](commands.md#hunk-level-staging).
+The commit message explains why; the diff explains what. To split a dirty tree into separate commits, see `henia show 'git.reference.commands#hunk-level-staging'`.
 
 ### Commit Format
 
-The `git.commits` providers set the message format; the default is [Commits](../SKILL.md#commits).
+The `git.commits` providers set the message format; the default is Commits (`henia show 'git#commits'`).
 
 ## Fixup Workflow
 
@@ -39,7 +39,7 @@ git log -G "regex_pattern"        # commits whose diff matches
 git blame -w file.txt             # ignore whitespace
 ```
 
-Branch-version comparison: [commands.md](commands.md#command-reference).
+Branch-version comparison: `henia show 'git.reference.commands#command-reference'`.
 
 ## Squash Merge
 
@@ -57,7 +57,7 @@ git commit
 
 ## Interactive Rebase
 
-Clean up before pushing: `git rebase -i main` or `git rebase -i HEAD~5`. Actions: `pick`, `reword`, `edit`, `squash`, `fixup`, `drop`, reorder lines. Script the todo list with `GIT_SEQUENCE_EDITOR`: [commands.md](commands.md#scripted-rebase).
+Clean up before pushing: `git rebase -i main` or `git rebase -i HEAD~5`. Actions: `pick`, `reword`, `edit`, `squash`, `fixup`, `drop`, reorder lines. Script the todo list with `GIT_SEQUENCE_EDITOR`: `henia show 'git.reference.commands#scripted-rebase'`.
 
 ### Magit
 

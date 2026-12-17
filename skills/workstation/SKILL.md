@@ -13,7 +13,7 @@ henia:
           default_prompt: Use $workstation for the requested task.
 ---
 
-Operate `nixos`, the Threadripper 3970X workstation. It suspends after 20 idle minutes and wakes on `ssh nix`. Sleep config: [idle-suspend.md](reference/idle-suspend.md). Wake path: [wake-chain.md](reference/wake-chain.md).
+Operate `nixos`, the Threadripper 3970X workstation. It suspends after 20 idle minutes and wakes on `ssh nix`. Sleep config: `henia show 'tropos:workstation.reference.idle-suspend'`. Wake path: `henia show 'tropos:workstation.reference.wake-chain'`.
 
 ## Topology
 
@@ -52,4 +52,4 @@ Promote `test` to `switch` after a day without mid-job suspends. Power-saving pr
 - A bare `keepawake` holds `sleep` until killed; nothing expires it. It supplies its own blocker, since `systemd-inhibit` with no COMMAND means `--list`: it exits 0 and holds nothing.
 - Multi-bit masks map to another polkit action: `--what=sleep:idle` is not covered by the `inhibit-block-sleep` grant; use `--what=sleep`.
 - Tailscale SSH sessions are absent from `who` and `ss -t 'sport = :22'`; only logind sees them, as `Remote=yes`.
-- A remote seatless session needs an explicit polkit grant to suspend or take a block inhibitor ([polkit](reference/idle-suspend.md#polkit)).
+- A remote seatless session needs an explicit polkit grant to suspend or take a block inhibitor (polkit: `henia show 'tropos:workstation.reference.idle-suspend#polkit'`).

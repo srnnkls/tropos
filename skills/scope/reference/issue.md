@@ -10,7 +10,7 @@ The `issue` skill authors, gates, and publishes each issue; this operation only 
 
 ### Step 1: Locate and load the scope
 
-Locate per [Scope Location](../SKILL.md#scope-location), preferring the branch-associated scope when no name is given. Read `scope.md`, `tasks.yaml`, and `design.md` if present. If `issue_type` is missing, ask the user (`Initiative | Feature | Task`).
+Locate per Scope Location (`henia show 'scope#scope-location'`), preferring the branch-associated scope when no name is given. Read `scope.md`, `tasks.yaml`, and `design.md` if present. If `issue_type` is missing, ask the user (`Initiative | Feature | Task`).
 
 ### Step 2: Derive the issue tree
 
@@ -39,7 +39,7 @@ Level 3: Tasks           → Σmᵢ subagents (∥)   → capture {task id → T
 
 Feature scopes use Levels 1 and 3; Task scopes Level 1 only.
 
-Each subagent orients under [AGENTS.md](../../../instructions/AGENTS.md#tools-and-context) and gets this prompt:
+Each subagent orients under the Global Agent Contract's Tools and context section and gets this prompt:
 
 > Invoke the `issue` skill to author and publish one issue. Do not ask for issue type or parent — they are fixed:
 > - Type: `<Initiative|Feature|Task>`
@@ -63,6 +63,6 @@ Wire edges only here, never at publish.
 
 ### Step 6: Verify and report
 
-Verify the root and a couple of leaves per [Verifying after submit](../../issue/SKILL.md#verifying-after-submit). Report the root URL, child URLs grouped by parent, and the edges.
+Verify the root and a couple of leaves per Verifying after submit (`henia show 'issue#verifying-after-submit'`). Report the root URL, child URLs grouped by parent, and the edges.
 
-`.tropos/issue/` drafts persist (git-ignored), one `<number>-<type>-<slug>.md` per issue, with review reports created through the canonical [`peer path` interface](../../peer/SKILL.md#report-layout). `issue purge` clears both.
+`.tropos/issue/` drafts persist (git-ignored), one `<number>-<type>-<slug>.md` per issue, with review reports created through the canonical `peer path` interface (`henia show 'peer#report-layout'`). `issue purge` clears both.

@@ -45,7 +45,7 @@ Publish reconciles the predicted number to the real one. On update, use the edit
 :::routes{ordered protocol}
 | Pattern | Route | Action |
 |---|---|---|
-| `pr` (with or without args) | Create PR | Read and follow [operations/pr.md](operations/pr.md) |
+| `pr` (with or without args) | Create PR | Read and follow `henia show 'issue.operations.pr'` |
 | Issue number (`172`, `#172`, "update #172") | Update issue | Fetch with `gh issue view <n>`; [Workflow](#workflow), publish with `issue edit <n>` |
 | Anything else (free-text subject, or empty) | Create issue | [Workflow](#workflow), publish with `issue create` |
 :::
@@ -71,14 +71,14 @@ Requires `issue`, `peer`, authenticated `gh`; the review gate also needs `peer r
 
 ## Template
 
-- Sections: [`references/template.md`](references/template.md).
+- Sections: `henia show 'issue.references.template'`.
 - Title: `<Module> — <short summary>`, em-dash (—).
 - Type and parent: [Choosing the type](#choosing-the-type), [Choosing the parent](#choosing-the-parent).
 
 ## Workflow
 
-1. Read the `issue.template` providers. Orient per [AGENTS.md](../../instructions/AGENTS.md#tools-and-context) and [match the repo](references/sketches.md#the-one-rule-match-the-repo), including its layering.
-2. Draft the body and title per the template; sketches per [`references/sketches.md`](references/sketches.md).
+1. Read the `issue.template` providers. Orient per the Global Agent Contract's Tools and context section and match the repo (`henia show 'issue.references.sketches#the-one-rule-match-the-repo'`), including its layering.
+2. Draft the body and title per the template; sketches per `henia show 'issue.references.sketches'`.
 3. Settle type, parent, and depends-on / blocks per [Issue metadata](#issue-metadata-type-parent-dependencies) before submitting. On update, read existing metadata with `issue verify <n>`; change only what the user asked.
 4. Draft into `.tropos/issue/<n>-<type>-<slug>.md` via `issue draft <n> <type> "<title>"`; never `$TMPDIR`. `.tropos/issue/` holds drafts only; if `issue draft` warns it is not git-ignored, add `.tropos/` to the repository's `.gitignore`.
    - Create: `<n>` from `issue next`.
@@ -88,16 +88,16 @@ Requires `issue`, `peer`, authenticated `gh`; the review gate also needs `peer r
    - Create: `issue create --type "<Feature|Task>" --title "..." --body-file ".tropos/issue/<next>-<type>-<slug>.md" [--parent <n>] [--depends-on <a,b>] [--blocks <c,d>]`. It renames the draft and `.tropos/peer/issue-<predicted>/` to the real number before applying edges.
    - Update: `issue edit <n> [--type "<Feature|Task>"] --body-file ".tropos/issue/<n>-<type>-<slug>.md" [--parent …] [--depends-on …] [--blocks …]`.
 7. Apply edges not passed at publish with `issue parent` / `issue depends-on` / `issue blocks`.
-8. When done, `issue purge [<n>]`. Report-directory and Git-state behavior: [`peer path` interface](../peer/SKILL.md#report-layout).
+8. When done, `issue purge [<n>]`. Report-directory and Git-state behavior: `peer path` interface (`henia show 'peer#report-layout'`).
 
 ## Review gate (before publish)
 
-Publish nothing until the ensemble clears the [result gate](../review/reference/harnesses.md#results). Ensemble, overrides, compatibility, effort, and execution: [peer routing contract](../peer/reference/routing.md); registry, dispatch, and harness auth: :$peer.
+Publish nothing until the ensemble clears the result gate (`henia show 'review.reference.harnesses#results'`). Ensemble, overrides, compatibility, effort, and execution: peer routing contract (`henia show 'peer.reference.routing'`); registry, dispatch, and harness auth: :$peer.
 
 1. Use the complete `peer defaults reviewers` ensemble unless the caller supplied a reviewer configuration.
 2. In one message, dispatch `native` and `native-proxy` entries through the host and one backgrounded `issue review <full draft path>` for the `peer` entries (`--reviewers` for an explicit subset). An unavailable required execution class blocks the gate.
-3. Give every reviewer the same embedded draft, canonical template, criteria, exact [reviewer report schema](../review/reference/report.md#reviewer-report), and verbatim [finding bar](../review/reference/finding-bar.md).
-4. Read every successful report (malformed = unsuccessful); apply the finding bar, result gate, and [review synthesis](../review/reference/synthesis.md).
+3. Give every reviewer the same embedded draft, canonical template, criteria, exact reviewer report schema (`henia show 'review.reference.report#reviewer-report'`), and verbatim finding bar (`henia show 'review.reference.finding-bar'`).
+4. Read every successful report (malformed = unsuccessful); apply the finding bar, result gate, and review synthesis (`henia show 'review.reference.synthesis'`).
 5. Fold admitted blocking findings into the draft and re-run the whole gate under canonical synthesis limits; each round mints a fresh `<run>`.
 
 ::::
@@ -151,7 +151,7 @@ Run `issue verify <number>` and report issue URL, type, parent, depends-on (`blo
 - :$review — review checklist for drafts.
 
 :::references
-- [operations/pr.md](operations/pr.md) — create a PR from the current branch, optionally linked to an issue.
-- [`references/template.md`](references/template.md) — section-by-section template structure.
-- [`references/sketches.md`](references/sketches.md) — patterns and anti-patterns for implementation sketches.
+- `henia show 'issue.operations.pr'` — create a PR from the current branch, optionally linked to an issue.
+- `henia show 'issue.references.template'` — section-by-section template structure.
+- `henia show 'issue.references.sketches'` — patterns and anti-patterns for implementation sketches.
 :::

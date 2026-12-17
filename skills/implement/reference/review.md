@@ -55,7 +55,7 @@ integration_review:
   recommendation: ready_to_merge | changes_requested | null
 ```
 
-Each `finding` is the exact admitted issue object from the [review report](../../review/reference/report.md); batch/task attribution and resolution state are implementation extensions. Derive deferred lists and readiness from issue statuses, task state, batch reviews, validation evidence, and the integration result; persist no rollups. Record the actual agent, effort, and execution class from the batch snapshot; do not copy live routing.
+Each `finding` is the exact admitted issue object from the review report (`henia show 'review.reference.report'`); batch/task attribution and resolution state are implementation extensions. Derive deferred lists and readiness from issue statuses, task state, batch reviews, validation evidence, and the integration result; persist no rollups. Record the actual agent, effort, and execution class from the batch snapshot; do not copy live routing.
 
 ## Writes
 
@@ -70,6 +70,6 @@ A one-batch scope sets `integration_review.required: false`. A multi-batch scope
 
 ## Readers
 
-- [continue](../../continue/SKILL.md): latest batch/integration outcome.
-- [implement](../SKILL.md): blocking findings and readiness.
-- [scope](../../scope/SKILL.md) `done`: required integration outcome.
+- continue (`henia show 'continue'`): latest batch/integration outcome.
+- implement (`henia show 'implement'`): blocking findings and readiness.
+- scope (`henia show 'scope'`) `done`: required integration outcome.

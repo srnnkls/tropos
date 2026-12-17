@@ -30,7 +30,7 @@ The test executes a path but cannot distinguish correct from incorrect behavior.
 
 ### Hidden setup
 
-Inputs or checks live outside the test: data fixtures, wrapper scripts, or helper checkers the reader must open to see what runs and what is expected. External fixtures only set up a clean, stable, reproducible environment. Build inputs inline and assert on the tool's own output; for CLI tests follow [scrut](../../scrut/SKILL.md).
+Inputs or checks live outside the test: data fixtures, wrapper scripts, or helper checkers the reader must open to see what runs and what is expected. External fixtures only set up a clean, stable, reproducible environment. Build inputs inline and assert on the tool's own output; for CLI tests follow scrut (`henia show 'scrut'`).
 
 ### Defective oracle
 

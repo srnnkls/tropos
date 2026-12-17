@@ -27,7 +27,7 @@ Resolve ambiguities by editing the source documents and recording each change.
 
 | Context | Detection | Source |
 |---------|-----------|--------|
-| Scope | a scope's `validation.yaml` exists ([scope location](../scope/SKILL.md#scope-location)) | ambiguity_scan + assumptions |
+| Scope | a scope's `validation.yaml` exists (scope location: `henia show 'scope#scope-location'`) | ambiguity_scan + assumptions |
 | Code Review | a recent review report under `.tropos/peer/` | Review issues/questions |
 | Standalone | Neither above | User-provided questions |
 
@@ -35,13 +35,13 @@ Resolve ambiguities by editing the source documents and recording each change.
 
 ### Step 1: Load and Scan
 
-- Scope: resolve the scope per [scope location](../scope/SKILL.md#scope-location) and read its `validation.yaml`. Candidates are `ambiguity_scan` areas with `status: partial` or `status: missing` plus `assumptions` with `status: assumed`, deduplicated by area. None → report "No unresolved items" and exit.
-- Code review: candidates are the issues marked as needing clarification in the most recent review report under `.tropos/peer/` ([`peer path`](../peer/SKILL.md#report-layout)).
+- Scope: resolve the scope per scope location (`henia show 'scope#scope-location'`) and read its `validation.yaml`. Candidates are `ambiguity_scan` areas with `status: partial` or `status: missing` plus `assumptions` with `status: assumed`, deduplicated by area. None → report "No unresolved items" and exit.
+- Code review: candidates are the issues marked as needing clarification in the most recent review report under `.tropos/peer/` (`peer path`: `henia show 'peer#report-layout'`).
 - Standalone: ask the user what needs clarification, then run interactive Q&A.
 
 ### Step 2: Present Candidates
 
-Per candidate, in the row order of the scope [ambiguity scan](../scope/SKILL.md#step-3-validation-human-in-the-loop) table, ask the user:
+Per candidate, in the row order of the scope ambiguity scan (`henia show 'scope#step-3-validation-human-in-the-loop'`) table, ask the user:
 
 :::user-question{header="${AREA}" question="${DESCRIPTION}"}
 - [Generated options based on context]
@@ -50,7 +50,7 @@ Per candidate, in the row order of the scope [ambiguity scan](../scope/SKILL.md#
 
 ### Step 3: Update Documents Directly
 
-Integrate each resolved clarification into its section of `scope.md` ([template](../scope/templates/scope.md)); never add a "## Clarifications" section.
+Integrate each resolved clarification into its section of `scope.md` (template: `henia show 'scope.templates.scope'`); never add a "## Clarifications" section.
 
 | Clarification Area | Target Document | Target Section |
 |--------------------|-----------------|----------------|

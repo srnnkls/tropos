@@ -4,13 +4,13 @@ Body sections use `#` headings; nested subsections step down to `##`, `###`.
 
 ## Title
 
-Per [Template](../SKILL.md#template); module is the top-level concern, summary a noun phrase without trailing period.
+Per Template (`henia show 'issue#template'`); module is the top-level concern, summary a noun phrase without trailing period.
 
 ## Body sections (in order)
 
 ### `# Goal` (required)
 
-One paragraph: what the issue produces and why. Relationships: [Issue metadata](../SKILL.md#issue-metadata-type-parent-dependencies).
+One paragraph: what the issue produces and why. Relationships: Issue metadata (`henia show 'issue#issue-metadata-type-parent-dependencies'`).
 
 ### `# Context` (optional)
 
@@ -32,7 +32,7 @@ Only for planning or reshaping architecture at module / service / package level 
 - `## Errors` — failure modes and how they surface
 - `## Dependencies` — injected collaborators and inputs
 
-Name phases by action (`## Fixpoint BFS for X`), not "Step 1 / Step 2". Code per [sketches.md](sketches.md). Trivial issues: a `# Plan` paragraph or nothing.
+Name phases by action (`## Fixpoint BFS for X`), not "Step 1 / Step 2". Code per `henia show 'issue.references.sketches'`. Trivial issues: a `# Plan` paragraph or nothing.
 
 ### `# Constraints` (when design rules bind the implementer)
 

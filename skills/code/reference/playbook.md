@@ -1,6 +1,6 @@
 # Code Review Playbook
 
-Timeouts, parse failures, partial results, execution classes: [review harnesses](../../review/reference/harnesses.md). Reviewer selection and availability: [peer routing](../../peer/reference/routing.md).
+Timeouts, parse failures, partial results, execution classes: review harnesses (`henia show 'review.reference.harnesses'`). Reviewer selection and availability: peer routing (`henia show 'peer.reference.routing'`).
 
 ## Target Detection
 
@@ -28,10 +28,10 @@ Flags override detection: `--scope` scope mode (batch review), `--rev` git rev/r
 
 ## Synthesis
 
-[Review synthesis](../../review/reference/synthesis.md) owns merging (by failure mechanism; agreement is not validity) and gate aggregation.
+Review synthesis (`henia show 'review.reference.synthesis'`) owns merging (by failure mechanism; agreement is not validity) and gate aggregation.
 
 ## Output
 
-Scope mode writes `./scopes/<state>/<scope>/review.yaml` (`<state>` ∈ `{draft, active, done}`), committed with the scope. Other modes write to the [review report paths](../../review/SKILL.md#report-paths).
+Scope mode writes `./scopes/<state>/<scope>/review.yaml` (`<state>` ∈ `{draft, active, done}`), committed with the scope. Other modes write to the review report paths (`henia show 'review#report-paths'`).
 
 Present the gate summary table, issues by severity, and for scopes, compliance and deferred issues. Recommend merge/commit when all gates pass; otherwise, fixing the issues first.

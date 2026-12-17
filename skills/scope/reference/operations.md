@@ -1,10 +1,10 @@
 # Scope Operations
 
-Locate scopes per [Scope Location](../SKILL.md#scope-location).
+Locate scopes per Scope Location (`henia show 'scope#scope-location'`).
 
 ## Done
 
-For [scope](../SKILL.md) with `done <name>`:
+For scope (`henia show 'scope'`) with `done <name>`:
 
 1. Read `tasks.yaml`. If any task is not done, warn and ask whether to proceed or update first.
 2. Set `status: done` in scope.md frontmatter.
@@ -14,7 +14,7 @@ For [scope](../SKILL.md) with `done <name>`:
 
 ## List
 
-For [scope](../SKILL.md) with `list`: read `status`, `created`, `issue_type` from every `scopes/*/*/scope.md` and present a table grouped by state:
+For scope (`henia show 'scope'`) with `list`: read `status`, `created`, `issue_type` from every `scopes/*/*/scope.md` and present a table grouped by state:
 
 ```
 | Scope | Status | Type | Created |

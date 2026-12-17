@@ -37,7 +37,7 @@ henia:
 
 # Scope Dispatcher
 
-Operations: [review](reference/review.md), [update](reference/update.md), [done/list](reference/operations.md), [issue tree](reference/issue.md).
+Operations: review (`henia show 'scope.reference.review'`), update (`henia show 'scope.reference.update'`), `henia show 'scope.reference.operations'`, issue tree (`henia show 'scope.reference.issue'`).
 
 ## Slots
 
@@ -54,7 +54,7 @@ Scopes live only in the main worktree at `<repo-root>/scopes/<state>/<name>/`, `
 root=$(git worktree list --porcelain | awk 'NR==1{print $2}')
 ```
 
-To reach `./scopes/` from a worktree, add `scopes/  symlink` to `.worktreeinclude` at the repo root and run `git worktreeinclude apply` in the worktree ([worktree](../git/reference/worktree.md)). Never copy.
+To reach `./scopes/` from a worktree, add `scopes/  symlink` to `.worktreeinclude` at the repo root and run `git worktreeinclude apply` in the worktree (worktree: `henia show 'git.reference.worktree'`). Never copy.
 
 Locate `<name>` by searching `scopes/{draft,active,done}/<name>/`; without a name, take the most recent `scopes/*/*/scope.md`.
 
@@ -64,7 +64,7 @@ Promote `draft` → `active` by setting `status: active` in `scope.md` frontmatt
 | Pattern | Route | Action |
 |---|---|---|
 | `review [name]` | Review | Multi-agent review; record the result in `validation.yaml.review_gate` |
-| `issue [name]` | Issue | Publish the scope as a GitHub issue tree via the `issue` skill — see [reference/issue.md](reference/issue.md) |
+| `issue [name]` | Issue | Publish the scope as a GitHub issue tree via the `issue` skill — see `henia show 'scope.reference.issue'` |
 | `update [name]` | Update | Sync tasks.yaml status from git history |
 | `done [name]` | Complete | Set status to `done` |
 | `list` | List | Show all scopes with status |
@@ -117,7 +117,7 @@ If :/plan ran earlier in the session or the user references a plan, seed from it
 
 ### Step 1: Research
 
-Apply the repository-orientation contract in [AGENTS.md](../../instructions/AGENTS.md#tools-and-context) and read key files before asking questions.
+Apply the repository-orientation contract in the Global Agent Contract's Tools and context section and read key files before asking questions.
 
 ### Step 2: Issue Type Selection
 
@@ -130,7 +130,7 @@ Ask first, always:
 - Exploratory: Not sure yet - Gather context first, then classify
 :::
 
-Question limits, taxonomy areas, and the Exploratory path: [issue types](reference/issue-types.md).
+Question limits, taxonomy areas, and the Exploratory path: issue types (`henia show 'scope.reference.issue-types'`).
 
 ### Step 3: Validation (Human-in-the-Loop)
 
@@ -149,7 +149,7 @@ Ambiguity scan: rate each of the type's taxonomy areas and record it in `validat
 | Terminology | Domain terms defined consistently |
 | Conventions | Every touched axis resolves to a provider or decision with an exemplar; existing design the change must keep is pinned as invariants with checks |
 
-All clear: skip to Step 3.5. Otherwise run the validation loop in [question taxonomy](reference/question-taxonomy.md) over the `partial`/`missing` areas, in batches of this form:
+All clear: skip to Step 3.5. Otherwise run the validation loop in question taxonomy (`henia show 'scope.reference.question-taxonomy'`) over the `partial`/`missing` areas, in batches of this form:
 
 :::user-question{header="[Area, max 12 chars]" question="[Clear question ending with ?]"}
 - Option A: [choice] - [implication]
@@ -211,7 +211,7 @@ If the input contains code blocks: extract and stage them, ask via multiSelect w
 
 ### Step 3.7: Configure Scope Reviewers
 
-Required for every issue type. Select reviewers per [reviewer selection](../review/SKILL.md#reviewer-selection), with `--reviewers` passed to :$scope. Persist only the resolved selection and effort in `validation.yaml.review_config`, never routing metadata.
+Required for every issue type. Select reviewers per reviewer selection (`henia show 'review#reviewer-selection'`), with `--reviewers` passed to :$scope. Persist only the resolved selection and effort in `validation.yaml.review_config`, never routing metadata.
 
 ### Step 4: Create Directory and Documents
 
@@ -224,7 +224,7 @@ mkdir -p "$root/scopes/draft/[scope-name]/"
 | Document | Content | Initiative | Feature | Task |
 |----------|---------|-----------|---------|------|
 | scope.md | Goal, non-goals, invariants, conventions, decisions, requirements, verification | Full | Standard | Lightweight |
-| design.md | Alternatives, complexity, per [quality model](reference/quality-model.md) | Opt-in (complex) | Opt-in | Skip |
+| design.md | Alternatives, complexity, per quality model (`henia show 'scope.reference.quality-model'`) | Opt-in (complex) | Opt-in | Skip |
 | tasks.yaml | Authoritative task status, dependencies, mutation paths | Feature breakdown + phases | Task breakdown | Single task |
 | validation.yaml | Ambiguity scan, assumptions, reviewer config, review gate | Full | Full | Skip |
 | resources/ | Implementation details (Step 3.6) | When provided | When provided | When provided |
@@ -274,7 +274,7 @@ A language without a provider, and every existing repository, keeps the hand-wri
 
 Task 1 iterates on the types alone until the domain fits: workflows as `input -> Result<output, error>` function types, unvalidated and validated inputs as distinct types, states as sum types. Behavior and tests start in the tasks that depend on it.
 
-Before the scope is implementable, every task names explicit `depends_on` and `files` (expected mutation paths); these drive parallel dispatch. Set optional `domain` where the work belongs to one; it keys the approach providers its subagents receive ([implement slots](../implement/SKILL.md#slots)). Resolve missing paths with one bounded discovery wave, else record a scope gap; never force one serial pipeline per task. Executors derive batches from `depends_on` and `files` per [parallel detection](../implement/reference/parallel-detection.md). A harness todo list may mirror tasks for display; `tasks.yaml` stays authoritative, with no reverse sync.
+Before the scope is implementable, every task names explicit `depends_on` and `files` (expected mutation paths); these drive parallel dispatch. Set optional `domain` where the work belongs to one; it keys the approach providers its subagents receive (implement slots: `henia show 'implement#slots'`). Resolve missing paths with one bounded discovery wave, else record a scope gap; never force one serial pipeline per task. Executors derive batches from `depends_on` and `files` per parallel detection (`henia show 'implement.reference.parallel-detection'`). A harness todo list may mirror tasks for display; `tasks.yaml` stays authoritative, with no reverse sync.
 
 ### Step 6: Present Summary
 
@@ -288,14 +288,14 @@ Ask "ready to implement or revise?"
 
 ### Step 8: Review Gate (Mandatory)
 
-Run [review](reference/review.md) on the scope until `review_gate.status: passed`. Dispatch the reviewers from `validation.yaml.review_config` using the unified host matrix and prompt-file contract. Before each run, revalidate host compatibility and peer effort against the live registry; on incompatibility, stop for explicit config editing. Dispatch and auth contracts: :$review, :$peer. Apply the [canonical review result gate](../review/reference/harnesses.md#results).
+Run review (`henia show 'scope.reference.review'`) on the scope until `review_gate.status: passed`. Dispatch the reviewers from `validation.yaml.review_config` using the unified host matrix and prompt-file contract. Before each run, revalidate host compatibility and peer effort against the live registry; on incompatibility, stop for explicit config editing. Dispatch and auth contracts: :$review, :$peer. Apply the canonical review result gate (`henia show 'review.reference.harnesses#results'`).
 
 `implement`/`loop` refuse a scope that fails `henia lint` or whose `review_gate.status` is absent or `failed` (`implement/operations/execute.md` Step 2).
 
 ## Templates
 
-- [scope.md](templates/scope.md)
-- [design.md](templates/design.md)
+- `henia show 'scope.templates.scope'`
+- `henia show 'scope.templates.design'`
 - [tasks.yaml](templates/tasks.yaml)
 - [validation.yaml](templates/validation.yaml)
 

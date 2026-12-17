@@ -35,7 +35,7 @@ Trunk-based development with short-lived branches, squash merges and modern git 
 :::routes{protocol}
 | `$ARGUMENTS` | Action |
 |---|---|
-| `rebase [args]` | Read and follow [operations/rebase.md](operations/rebase.md) |
+| `rebase [args]` | Read and follow `henia show 'git.operations.rebase'` |
 | None | Use the sections below as reference |
 :::
 
@@ -59,6 +59,10 @@ Trunk-based development with short-lived branches, squash merges and modern git 
 
 Conventional commits, imperative and lowercase: `<type>(<scope>): <description>` with type `feat`, `fix`, `refactor`, `chore`, `docs`, `test` or `perf`. One logical change per commit; stage specific paths.
 
+## Checkouts
+
+Agents never switch branches in the root checkout; other agents and the user work in it. A new branch gets its own worktree, created from the fetched remote trunk (`henia show 'git.reference.worktree#creation'`).
+
 :::
 
 ## Commands
@@ -73,7 +77,7 @@ Conventional commits, imperative and lowercase: `<type>(<scope>): <description>`
 
 ## Cascading Branches
 
-Rebase downstream branches before the upstream ref changes identity through a squash merge, force-push or delete; merge a chain bottom-up. Procedure: [reference/branching.md](reference/branching.md).
+Rebase downstream branches before the upstream ref changes identity through a squash merge, force-push or delete; merge a chain bottom-up. Procedure: `henia show 'git.reference.branching'`.
 
 ## Anti-Patterns
 

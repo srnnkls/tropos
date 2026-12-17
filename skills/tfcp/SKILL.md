@@ -29,7 +29,7 @@ Run the steps in order; a failure at any step stops the rest. Never report a fix
 | Flag | Default | Description |
 |------|---------|-------------|
 | `--issue <id>` | every finding | Triage only this synthesized-report finding id (`C1`, `H2`, …); repeat per finding. |
-| `--report <path>` | findings in context | Read findings from this synthesized report or [`peer path` report directory](../peer/SKILL.md#report-layout). |
+| `--report <path>` | findings in context | Read findings from this synthesized report or `peer path` report directory (`henia show 'peer#report-layout'`). |
 | `-m, --message <text>` | derived | Commit message, in the format of step 3. |
 | `[paths…]` | already-staged | Files to stage before committing. |
 
@@ -37,7 +37,7 @@ Run the steps in order; a failure at any step stops the rest. Never report a fix
 
 ### 1. Triage
 
-Read findings from the review in context or `--report`; `--issue` narrows them. Carry a synthesized report's dispositions without reopening triage. Apply the [finding bar](../review/reference/finding-bar.md) and listed `review.criteria` providers ([review slots](../review/SKILL.md#slots)) to raw findings, giving each exactly one disposition:
+Read findings from the review in context or `--report`; `--issue` narrows them. Carry a synthesized report's dispositions without reopening triage. Apply the finding bar (`henia show 'review.reference.finding-bar'`) and listed `review.criteria` providers (review slots: `henia show 'review#slots'`) to raw findings, giving each exactly one disposition:
 
 | Disposition | Outcome |
 |-------------|---------|
@@ -53,7 +53,7 @@ Apply the whole `fix` bucket and edit nothing outside it; if already applied, sk
 
 ### 3. Stage and commit
 
-Confirm the staged set is the fixes and nothing unrelated. Write the message in the format the `git.commits` providers ([git slots](../git/SKILL.md#slots)) set.
+Confirm the staged set is the fixes and nothing unrelated. Write the message in the format the `git.commits` providers (git slots: `henia show 'git#slots'`) set.
 
 ```bash
 git status --short          # confirm the staged set

@@ -8,11 +8,11 @@ Use `$TARGET` when supplied; otherwise only test files changed in the current di
 
 ## Finding Bar
 
-Apply the canonical [finding bar](../reference/finding-bar.md).
+Apply the canonical finding bar (`henia show 'review.reference.finding-bar'`).
 
 ## Failure Modes
 
-Apply [the canonical test failure modes](../../test/reference/failure-modes.md) and the listed `review.tests` providers ([review slots](../SKILL.md#slots)).
+Apply the canonical test failure modes (`henia show 'test.reference.failure-modes'`) and the listed `review.tests` providers (review slots: `henia show 'review#slots'`).
 
 ## Workflow
 

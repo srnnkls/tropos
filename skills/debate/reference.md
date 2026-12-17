@@ -1,6 +1,6 @@
 # Start Debate Reference
 
-Scratchpad format: [templates/debate-scratchpad.md](templates/debate-scratchpad.md).
+Scratchpad format: `henia show 'debate.templates.debate-scratchpad'`.
 
 ## Team Perspective Definitions
 

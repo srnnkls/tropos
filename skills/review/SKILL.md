@@ -57,7 +57,7 @@ Pre-parse `--reviewers <aliases>` and pass it to downstream review operations.
 | `--final <scope>` | Standalone holistic scope review |
 | Scope path/name | Invoke :$scope with `review <name>` |
 | `--structural` | Structural review of `<target>` from its definition-level diff and the changed symbols' callers |
-| `--test-audit [path]` or test path | [operations/test-audit.md](operations/test-audit.md), explicit or changed tests only |
+| `--test-audit [path]` or test path | `henia show 'review.operations.test-audit'`, explicit or changed tests only |
 | Existing file path | Invoke :$code with `review --path <path>` |
 | Missing | Ask for PR, commit, diff, path, scope, structural, or test target |
 :::
@@ -71,33 +71,33 @@ Pre-parse `--reviewers <aliases>` and pass it to downstream review operations.
 | `review.criteria` | Repository review requirements with their canonical citations; reviewers check them as applicable requirements, and triage and PR comment assessment cite them |
 | `review.general` | Correctness, security, and performance criteria for the General role |
 | `review.architecture` | Layering, dependency direction, and seam rules for the Architecture role |
-| `review.tests` | Test-review criteria for the General role on changed tests and for [test audits](operations/test-audit.md); the [test failure modes](../test/reference/failure-modes.md) stay |
+| `review.tests` | Test-review criteria for the General role on changed tests and for test audits (`henia show 'review.operations.test-audit'`); the test failure modes (`henia show 'test.reference.failure-modes'`) stay |
 | `review.abstractions` | Owned modules, sanctioned dependencies, and abstraction boundaries for the Abstractions role |
 | `review.detectors` | Commands run on the change whose output the Abstractions role takes as candidates, never as gate results; keyed by language as `review.detectors.<language>` |
 
-Every slot except `review.criteria` and `review.detectors` is keyed `review.<slot>.<domain>`; all providers apply together. The [code review roles](../code/SKILL.md#review-roles) stay the gates; providers add criteria. Style criteria come from `code.style`.
+Every slot except `review.criteria` and `review.detectors` is keyed `review.<slot>.<domain>`; all providers apply together. The code review roles (`henia show 'code#review-roles'`) stay the gates; providers add criteria. Style criteria come from `code.style`.
 
 ## Canonical Contracts
 
-[models.md](reference/models.md) (live registry), [peer routing](../peer/reference/routing.md) (host compatibility, dispatch), [harnesses.md](reference/harnesses.md) (dispatch prompt, role slots, result coverage), [finding-bar.md](reference/finding-bar.md) (admission, sufficiency), [report.md](reference/report.md) (YAML schemas), [synthesis.md](reference/synthesis.md) (merge, disposition, fix-round limits), [peer skill](../peer/SKILL.md) (external fan-out, report layout).
+`henia show 'review.reference.models'` (live registry), peer routing (`henia show 'peer.reference.routing'`) (host compatibility, dispatch), `henia show 'review.reference.harnesses'` (dispatch prompt, role slots, result coverage), `henia show 'review.reference.finding-bar'` (admission, sufficiency), `henia show 'review.reference.report'` (YAML schemas), `henia show 'review.reference.synthesis'` (merge, disposition, fix-round limits), peer skill (`henia show 'peer'`) (external fan-out, report layout).
 
 ## Reviewer Selection
 
-Take the first present: `--reviewers` aliases; `validation.yaml.review_config` for standalone scope review; live `peer defaults reviewers`. Validate under [peer routing](../peer/reference/routing.md). Standalone scope selection persists to `validation.yaml.review_config`; implementation-owned review ignores that file and uses its immutable batch routing snapshot.
+Take the first present: `--reviewers` aliases; `validation.yaml.review_config` for standalone scope review; live `peer defaults reviewers`. Validate under peer routing (`henia show 'peer.reference.routing'`). Standalone scope selection persists to `validation.yaml.review_config`; implementation-owned review ignores that file and uses its immutable batch routing snapshot.
 
 ::::head
 
 :::instruction{priority=high}
 ## Dispatch
 
-Build each prompt per [dispatch prompt](reference/harnesses.md#dispatch-prompt), dispatch per [concurrent dispatch](reference/harnesses.md#concurrent-dispatch), and apply the [result gate](reference/harnesses.md#results).
+Build each prompt per dispatch prompt (`henia show 'review.reference.harnesses#dispatch-prompt'`), dispatch per concurrent dispatch (`henia show 'review.reference.harnesses#concurrent-dispatch'`), and apply the result gate (`henia show 'review.reference.harnesses#results'`).
 :::
 
 ::::
 
 ## Report Paths
 
-Create directories through [`peer path`](../peer/SKILL.md#report-layout).
+Create directories through `peer path` (`henia show 'peer#report-layout'`).
 
 | Route | Subject | Stage |
 |---|---|---|
@@ -112,4 +112,4 @@ Create directories through [`peer path`](../peer/SKILL.md#report-layout).
 
 ## Synthesis and Landing
 
-Synthesize per [review synthesis](reference/synthesis.md). Land admitted findings through :$tfcp; close PR threads through :$tfcprr.
+Synthesize per review synthesis (`henia show 'review.reference.synthesis'`). Land admitted findings through :$tfcp; close PR threads through :$tfcprr.

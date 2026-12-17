@@ -1,6 +1,6 @@
 # Implementation Reports
 
-Handoffs for [implement](../SKILL.md). Return only the requested YAML; limit command output to the last 20 relevant lines.
+Handoffs for implement (`henia show 'implement'`). Return only the requested YAML; limit command output to the last 20 relevant lines.
 
 ## Implementer
 
