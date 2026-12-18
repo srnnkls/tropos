@@ -9,7 +9,7 @@
         "jobs.gate.env.MISE_LOCKED" = { owned = "391552c099c101b131feaf24c5795a6a15bc8ec82015424e0d2b4274a369a0bf" },
         "jobs.gate.env.MISE_LOCKED_SCOPES" = { owned = "471cacee86a419f75111098ba664eeb1e7db51b9436a9821c23851df5ed52c15" },
         "jobs.gate.runs-on" = { owned = "143aa7b7add26b5b9dac6a97b3c390d5c93105c52bf6bb961bd28bc38176114a" },
-        "jobs.gate.steps" = { owned = "c6fb092711c78284cc76b92677287643df99a2fd1dd1f25629e2b4de3ed8aa53" },
+        "jobs.gate.steps" = { owned = "9f10c1dcfb87d98c3e21f3ea832b3539d02f0ec481aabceebd52099739d41f6e" },
         "jobs.gate.strategy" = { owned = "9be0a2235f863d6b1a68a18de1b4cd955de42d4be1e2b7bcec2896e5461f3203" },
         "jobs.gate.timeout-minutes" = { owned = "624b60c58c9d8bfb6ff1886c2fd605d2adeb6ea4da576068201b6c6958ce93f4" },
         name = { owned = "ef173e6ef1eadabebf697a84c0c819b54cd6176f87a2d15098eb6316e5d84b12" },
@@ -60,7 +60,7 @@
     registries = {
       github-actions = {
         registry = "loqui",
-        commit = "4b1c720cfb9a9ebf58bd014e63900822a3ff6cb9",
+        commit = "d4b36a69a798ee999217feabe8b68540776e3717",
       },
     },
     sources = {
@@ -80,7 +80,7 @@
     registries = {
       license = {
         registry = "loqui",
-        commit = "4b1c720cfb9a9ebf58bd014e63900822a3ff6cb9",
+        commit = "d4b36a69a798ee999217feabe8b68540776e3717",
       },
     },
     text = {
@@ -94,7 +94,7 @@
     registries = {
       license = {
         registry = "loqui",
-        commit = "4b1c720cfb9a9ebf58bd014e63900822a3ff6cb9",
+        commit = "d4b36a69a798ee999217feabe8b68540776e3717",
       },
     },
     text = {
@@ -108,7 +108,7 @@
     registries = {
       hk = {
         registry = "loqui",
-        commit = "4b1c720cfb9a9ebf58bd014e63900822a3ff6cb9",
+        commit = "d4b36a69a798ee999217feabe8b68540776e3717",
       },
     },
     text = {
@@ -126,8 +126,6 @@
         "settings.lockfile" = { owned = "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b" },
         "settings.lockfile_platforms[=\"linux-x64\"]" = { owned = "8def0d7e4a8dd04bd853afa8d981a0fad00544bc8fcf500a450912f130bab394" },
         "settings.lockfile_platforms[=\"macos-arm64\"]" = { owned = "b995fbcf0f43e0f868d64448ce086ce9b2be4840e5444a415c01ab493302c60f" },
-        "tasks.\"loqui:gens\".description" = { owned = "7059cf147eff6945a7f409fd0a03792e95ede77113e512e09d3876ac0d6f8fbb" },
-        "tasks.\"loqui:gens\".run" = { owned = "09daaea06747141de099faeca2408547df274a61ad3d15ea40d38a497046f69f" },
         "tasks.test.depends[=\"test:*\"]" = { owned = "7f99be9a0fcfe66dd13d5880341407a252bb8192c9b33ffc1434cec9839843c6" },
         "tasks.test.description" = { owned = "b92e650084b966e3007af37522cd4e76db61b293264ce28ddf0feeaf2911f89f" },
         "tools.hk" = { owned = "3b269e1ece970ba24802d56fa572af6ef4cd3bc14851156a20bd38ac16b527a0" },
@@ -139,7 +137,6 @@
         "hooks",
         "settings",
         "settings.lockfile_platforms",
-        "tasks.\"loqui:gens\"",
         "tasks.test",
         "tasks.test.depends",
       ],
@@ -150,8 +147,6 @@
       "settings.lockfile" = "mise/mise.settings.lockfile",
       "settings.lockfile_platforms[=\"linux-x64\"]" = "mise/mise.settings.lockfile_platforms",
       "settings.lockfile_platforms[=\"macos-arm64\"]" = "mise/mise.settings.lockfile_platforms",
-      "tasks.\"loqui:gens\".description" = "mise/mise.tasks.\"loqui:gens\".description",
-      "tasks.\"loqui:gens\".run" = "mise/mise.tasks.\"loqui:gens\".run",
       "tasks.test.depends[=\"test:*\"]" = "mise/mise.tasks.test.depends",
       "tasks.test.description" = "mise/mise.tasks.test.description",
       "tools.hk" = "mise/mise.tools.hk",
@@ -162,7 +157,7 @@
     registries = {
       mise = {
         registry = "loqui",
-        commit = "4b1c720cfb9a9ebf58bd014e63900822a3ff6cb9",
+        commit = "d4b36a69a798ee999217feabe8b68540776e3717",
       },
     },
     containers = {
@@ -180,7 +175,7 @@
     registries = {
       scrut = {
         registry = "loqui",
-        commit = "4b1c720cfb9a9ebf58bd014e63900822a3ff6cb9",
+        commit = "d4b36a69a798ee999217feabe8b68540776e3717",
       },
     },
     text = {
@@ -193,7 +188,7 @@
     registries = {
       scrut = {
         registry = "loqui",
-        commit = "4b1c720cfb9a9ebf58bd014e63900822a3ff6cb9",
+        commit = "d4b36a69a798ee999217feabe8b68540776e3717",
       },
     },
     text = {
