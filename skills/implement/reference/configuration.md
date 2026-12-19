@@ -1,6 +1,6 @@
 # Implementation Agent Configuration
 
-Owns configuration resolution and batch routing snapshots for [implement](../SKILL.md), [continue](../../continue/SKILL.md), and [loop](../../loop/SKILL.md). The [peer routing contract](../../peer/reference/routing.md) owns registry interpretation, validation, and dispatch mechanics. Standalone review selection in `validation.yaml.review_config` is separate.
+Owns configuration resolution and batch routing snapshots for implement (`henia show 'implement'`), continue (`henia show 'continue'`), and loop (`henia show 'loop'`). The peer routing contract (`henia show 'peer.reference.routing'`) owns registry interpretation, validation, and dispatch mechanics. Standalone review selection in `validation.yaml.review_config` is separate.
 
 ## Schema
 
@@ -48,8 +48,8 @@ Every phase and review role in the batch uses it; edits apply to the next batch.
 
 ## Implementation Dispatch
 
-Dispatch every snapshot entry under peer routing, preserving its class and mechanism. Create output directories through the [peer report layout](../../peer/SKILL.md#report-layout); write `prompt.md` per [dispatch](subagent-workflow.md#dispatch) and save normalized native reports beside peer reports. Review results: [review result gate](../../review/reference/harnesses.md#results).
+Dispatch every snapshot entry under peer routing, preserving its class and mechanism. Create output directories through the peer report layout (`henia show 'peer#report-layout'`); write `prompt.md` per dispatch (`henia show 'implement.reference.subagent-workflow#dispatch'`) and save normalized native reports beside peer reports. Review results: review result gate (`henia show 'review.reference.harnesses#results'`).
 
 ## Failures
 
-[execute.md](../operations/execute.md#recovery-rules).
+`henia show 'implement.operations.execute#recovery-rules'`.

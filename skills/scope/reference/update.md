@@ -1,8 +1,8 @@
 # Scope Update
 
-Sync `tasks.yaml`, the sole task-state input and output ([Step 5](../SKILL.md#step-5-validate-structure-and-execution-metadata)), with git history.
+Sync `tasks.yaml`, the sole task-state input and output (Step 5: `henia show 'scope#step-5-validate-structure-and-execution-metadata'`), with git history.
 
-1. Locate the scope per [Scope Location](../SKILL.md#scope-location) and extract tasks with status from `tasks.yaml`. Baseline: the scope's file creation time or the first commit mentioning the scope.
+1. Locate the scope per Scope Location (`henia show 'scope#scope-location'`) and extract tasks with status from `tasks.yaml`. Baseline: the scope's file creation time or the first commit mentioning the scope.
 2. Collect state:
 
    ```bash
@@ -33,7 +33,7 @@ Sync `tasks.yaml`, the sole task-state input and output ([Step 5](../SKILL.md#st
          files: [src/feature.py, tests/test_feature.py]
    ```
 
-   If any task is `in_progress` or `done` and scope.md has `status: draft`, promote the scope ([promotion](../SKILL.md#scope-location)).
+   If any task is `in_progress` or `done` and scope.md has `status: draft`, promote the scope (promotion: `henia show 'scope#scope-location'`).
 
 5. Present:
 

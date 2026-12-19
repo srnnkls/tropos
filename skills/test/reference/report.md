@@ -19,4 +19,4 @@ tester_report:
   gap_reason: null
 ```
 
-`success` requires the [canonical RED gate](../SKILL.md#red). `providers_applied` names, per slot provider read for the task, the rules the tests applied; `[]` when the skills list none for it. `gap` names the missing requirement, tool, or decision and never authorizes broader test machinery.
+`success` requires the canonical RED gate (`henia show 'test#red'`). `providers_applied` names, per slot provider read for the task, the rules the tests applied; `[]` when the skills list none for it. `gap` names the missing requirement, tool, or decision and never authorizes broader test machinery.

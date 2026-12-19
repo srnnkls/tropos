@@ -24,7 +24,7 @@ henia:
 
 Run in order; a failure at any step stops the rest:
 
-1. tfcp — triage, fix, commit (hook gate), push, owned by [`tfcp`](../tfcp/SKILL.md); returns the short SHA.
+1. tfcp — triage, fix, commit (hook gate), push, owned by `tfcp` (`henia show 'tfcp'`); returns the short SHA.
 2. reply — `gh review reply`, naming the SHA. Never reply "Done in `<sha>`" unless the fix, commit, and push landed.
 3. resolve — `gh review resolve`.
 

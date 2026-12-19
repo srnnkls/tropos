@@ -45,14 +45,14 @@ The orchestrator coordinates and verifies. Fresh subagents write tests and produ
 :::
 
 :::routes
-Pre-parse `--config`, `--worktree`, `--base`, `--state`, and GitHub issue references per [configuration.md](reference/configuration.md) and [execute.md](operations/execute.md).
+Pre-parse `--config`, `--worktree`, `--base`, `--state`, and GitHub issue references per `henia show 'implement.reference.configuration'` and `henia show 'implement.operations.execute'`.
 
 | Target | Action |
 |---|---|
 | `config ...` | Update the selected scope's implementation routing |
-| `verify` or `done` | Follow [verify.md](operations/verify.md) |
-| `debug` or `trace` | Follow [debug.md](operations/debug.md) |
-| Scope path or unique active scope | Follow [execute.md](operations/execute.md) |
+| `verify` or `done` | Follow `henia show 'implement.operations.verify'` |
+| `debug` or `trace` | Follow `henia show 'implement.operations.debug'` |
+| Scope path or unique active scope | Follow `henia show 'implement.operations.execute'` |
 | GitHub issue (`#N` or URL) without a scope | Run the single-task pipeline with the issue body as requirements |
 | File path or task description | Run the single-task pipeline below |
 | Missing or ambiguous | Ask for the target |
@@ -62,10 +62,10 @@ Pre-parse `--config`, `--worktree`, `--base`, `--state`, and GitHub issue refere
 
 Never dispatch mutating agents on `main`, `master`, or an unrelated branch.
 
-- Scope or GitHub issue: the branch the `git.branching` providers ([git slots](../git/SKILL.md#slots)) name.
+- Scope or GitHub issue: the branch the `git.branching` providers (git slots: `henia show 'git#slots'`) name.
 - Direct task: the current non-trunk branch; on trunk, ask for or create a task branch.
-- Worktree only when explicitly requested.
-- Base drift: [base-drift-preflight.md](reference/base-drift-preflight.md).
+- A new branch gets a worktree (`henia show 'git#checkouts'`).
+- Base drift: `henia show 'implement.reference.base-drift-preflight'`.
 
 ## Slots
 
@@ -73,36 +73,36 @@ Never dispatch mutating agents on `main`, `master`, or an unrelated branch.
 |---|---|
 | `implement.approach` | How implementers and fixers shape a change. Keyed by task domain as `implement.approach.<domain>`; providers of the slot itself reach every domain, and all providers apply together. |
 
-Every task carries a `domain`: the scope task's field, or for a direct task one the orchestrator names from its files and requirements before dispatch. It keys `implement.approach` and the [test skill's](../test/SKILL.md#slots) `test.approach` for that task's subagents.
+Every task carries a `domain`: the scope task's field, or for a direct task one the orchestrator names from its files and requirements before dispatch. It keys `implement.approach` and the test skill's (`henia show 'test#slots'`) `test.approach` for that task's subagents.
 
 ::::
 
 ## Single-Task Pipeline
 
-Run [execute.md](operations/execute.md) phases A–C and synthesis (sections 4–7) for the one task, without a persisted checkpoint or batch commit. Snapshot routing once in memory per [configuration.md](reference/configuration.md); the [peer routing contract](../peer/reference/routing.md) owns host compatibility, variants, fan-out, effort, and report paths. Verify GREEN with the `code.validation` rows from [code slots](../code/SKILL.md#slots), run as is, and refactor only the changed mechanism. Cleared review plus final native validation completes the run; no integration review.
+Run `henia show 'implement.operations.execute'` phases A–C and synthesis (sections 4–7) for the one task, without a persisted checkpoint or batch commit. Snapshot routing once in memory per `henia show 'implement.reference.configuration'`; the peer routing contract (`henia show 'peer.reference.routing'`) owns host compatibility, variants, fan-out, effort, and report paths. Verify GREEN with the `code.validation` rows from code slots (`henia show 'code#slots'`), run as is, and refactor only the changed mechanism. Cleared review plus final native validation completes the run; no integration review.
 
 ## Scope Pipeline
 
-Follow [execute.md](operations/execute.md). Within a phase, dispatch serially only when one result changes another prompt.
+Follow `henia show 'implement.operations.execute'`. Within a phase, dispatch serially only when one result changes another prompt.
 
 ## Failure and Recovery
 
-Follow [execute.md](operations/execute.md#recovery-rules); a user-issued :$continue authorizes redispatch of the exact recorded wave. Reviewer failures: [result-eligibility gate](../review/reference/harnesses.md#results).
+Follow `henia show 'implement.operations.execute#recovery-rules'`; a user-issued :$continue authorizes redispatch of the exact recorded wave. Reviewer failures: result-eligibility gate (`henia show 'review.reference.harnesses#results'`).
 
 ## Stop Condition
 
 Stop when requirements are implemented, focused and directly affected native validation passes, review clears, and no known blocker remains. No adjacent cleanup, extra review wave, or extra confidence run.
 
 :::references
-- [operations/execute.md](operations/execute.md) — scope execution
-- [operations/verify.md](operations/verify.md) — completion evidence
-- [operations/debug.md](operations/debug.md) — bounded root-cause work
-- [reference/configuration.md](reference/configuration.md) — canonical role routing
-- [reference/subagent-workflow.md](reference/subagent-workflow.md) — dispatch prompts
-- [reference/report.md](reference/report.md) — implementer and fix reports
-- [../test/reference/report.md](../test/reference/report.md) — tester report
-- [../review/reference/report.md](../review/reference/report.md) — reviewer report
-- [reference/checkpoint-format.md](reference/checkpoint-format.md) — recovery state
-- [reference/parallel-detection.md](reference/parallel-detection.md) — task batching
-- [tester role](../../agents/tester.md), [implementer role](../../agents/implementer.md), and [reviewer role](../../agents/reviewer.md) — canonical role contracts
+- `henia show 'implement.operations.execute'` — scope execution
+- `henia show 'implement.operations.verify'` — completion evidence
+- `henia show 'implement.operations.debug'` — bounded root-cause work
+- `henia show 'implement.reference.configuration'` — canonical role routing
+- `henia show 'implement.reference.subagent-workflow'` — dispatch prompts
+- `henia show 'implement.reference.report'` — implementer and fix reports
+- `henia show 'test.reference.report'` — tester report
+- `henia show 'review.reference.report'` — reviewer report
+- `henia show 'implement.reference.checkpoint-format'` — recovery state
+- `henia show 'implement.reference.parallel-detection'` — task batching
+- the `tester`, `implementer` and `reviewer` agent definitions — canonical role contracts
 :::

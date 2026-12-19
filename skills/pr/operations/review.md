@@ -18,7 +18,7 @@ Interactive review of a PR: draft line comments, then submit a verdict through `
    ```
 3. Display existing pending drafts and offer to continue or discard them.
 4. Read related issues: `gh issue view {issue} --repo {owner}/{repo} --json title,body`.
-5. Detect the changed languages, then load the [code review roles](../../code/SKILL.md#review-roles), the [checklist](../../code/reference/checklist.md), and the parts of the listed `code.style` providers ([code slots](../../code/SKILL.md#slots)) material to those languages:
+5. Detect the changed languages, then load the code review roles (`henia show 'code#review-roles'`), the checklist (`henia show 'code.reference.checklist'`), and the parts of the listed `code.style` providers (code slots: `henia show 'code#slots'`) material to those languages:
    ```bash
    gh pr view {pr} --repo {owner}/{repo} --json files --jq '.files[].path' | \
      sed 's/.*\.//' | sort | uniq -c | sort -rn

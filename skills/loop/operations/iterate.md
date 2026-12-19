@@ -2,7 +2,7 @@
 
 ## Selection
 
-1. Recover a checkpoint with in-flight mutations or a non-complete phase per [continue](../../continue/SKILL.md).
+1. Recover a checkpoint with in-flight mutations or a non-complete phase per continue (`henia show 'continue'`).
 2. Only without recovery state, derive the next dependency-ready batch through `implement/reference/parallel-detection.md`.
 
 ## Batch
@@ -16,7 +16,7 @@
 
 ## Check Failure
 
-Dispatch one focused `fixer` per [dispatch](../../implement/reference/subagent-workflow.md#dispatch) for the reachable failure mechanism and re-run the failed check once. If it still fails, output `LOOP_BLOCKED: <summary>` and stop.
+Dispatch one focused `fixer` per dispatch (`henia show 'implement.reference.subagent-workflow#dispatch'`) for the reachable failure mechanism and re-run the failed check once. If it still fails, output `LOOP_BLOCKED: <summary>` and stop.
 
 ## Exit
 

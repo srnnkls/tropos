@@ -104,7 +104,7 @@ git config --get-all rebase.autosquash; git config --get-all rebase.updateRefs; 
 | 6 | `ahead>0 behind=0` | Base unmoved | No rebase; push. |
 | 7 | "no fork-point" or fork-point ≠ merge-base, and base reflog shows recent forced moves | Upstream rewrote history; plain rebase replays obsolete commits | `git rebase --onto <base> <old-base> <branch>` with the old upstream tip (from `git reflog show <base>`, the entry before the rewrite) as `<old-base>`. |
 | 8 | Autosquash candidates present | Pending fixups | `git rebase -i --autosquash <base>` (or `git config --global rebase.autosquash true` once, then `git rebase -i <base>`). |
-| 9 | Downstream branches non-empty and base moved | Downstream branches depend on this one | Order bottom-up; after this branch lands, `git rebase --onto <base> <this-branch-old-tip> <downstream>` for each. See [reference/branching.md](../reference/branching.md). |
+| 9 | Downstream branches non-empty and base moved | Downstream branches depend on this one | Order bottom-up; after this branch lands, `git rebase --onto <base> <this-branch-old-tip> <downstream>` for each. See `henia show 'git.reference.branching'`. |
 | 10 | `ahead>0 behind>0`, fork-point == merge-base | Standard divergence | `git rebase <base>` (or `git pull --rebase` if `<base>` is `@{upstream}`). |
 | 11 | `no upstream` and user wants a specific base | No tracking branch | Ask for the target base, then rebase; optionally `git branch --set-upstream-to=<base>`. |
 
@@ -144,6 +144,6 @@ git merge-base --is-ancestor <branch> <other> && echo "ancestor" || echo "diverg
 
 ## Reference
 
-- [../reference/branching.md](../reference/branching.md) — Cascading branches, `--onto` mechanics
-- [../reference/history.md](../reference/history.md) — Fixup workflow, autosquash, range-diff
-- [../reference/commands.md](../reference/commands.md) — `force-with-lease`, `range-diff`
+- `henia show 'git.reference.branching'` — Cascading branches, `--onto` mechanics
+- `henia show 'git.reference.history'` — Fixup workflow, autosquash, range-diff
+- `henia show 'git.reference.commands'` — `force-with-lease`, `range-diff`

@@ -26,7 +26,7 @@ git diff --name-only "HEAD...origin/<base>"
 git diff --name-only "$(git merge-base "origin/<base>" HEAD)" HEAD
 ```
 
-No overlap: report drift in one line and proceed. A shared path: stop and ask whether to rebase, proceed knowingly, or abort; hand rebase strategy to [git](../../git/SKILL.md) with `rebase`. Do not enumerate indirect callers or infer collision from conceptual similarity.
+No overlap: report drift in one line and proceed. A shared path: stop and ask whether to rebase, proceed knowingly, or abort; hand rebase strategy to git (`henia show 'git'`) with `rebase`. Do not enumerate indirect callers or infer collision from conceptual similarity.
 
 ## Pre-PR Sync
 

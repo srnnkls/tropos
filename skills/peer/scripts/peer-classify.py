@@ -9,6 +9,9 @@ publish = os.environ["PUBLISH"] == "1"
 
 errors = []
 report = None
+saw_event = False
+# omp reports a failed start (unknown model, missing login) only as bare stderr lines.
+startup_lines = []
 
 
 def note(x):
@@ -23,18 +26,21 @@ for raw in sys.stdin:
     if not line.startswith("{"):
         if line.startswith("ERROR: ") or line.startswith("Error: "):
             note(line.split(": ", 1)[1])
+        elif harness == "omp":
+            startup_lines.append(line)
         continue
     try:
         d = json.loads(line)
     except Exception:
         continue
+    saw_event = True
     t = d.get("type")
     if harness == "codex":
         if t == "error":
             note(d.get("message"))
         elif t == "turn.failed":
             note((d.get("error") or {}).get("message"))
-    elif harness == "pi":
+    elif harness == "omp":
         m = d.get("message")
         if isinstance(m, dict) and m.get("role") == "assistant":
             if m.get("stopReason") == "error":
@@ -88,6 +94,10 @@ CONFIG = (
     r"not supported|not found|unknown provider|unknown model|invalid_request_error"
     r"|unrecognized|invalid model|does not have access|no such model"
 )
+
+if harness == "omp" and not saw_event:
+    for line in startup_lines:
+        note(line)
 
 errors = list(dict.fromkeys(errors))
 blob = " ".join(errors)

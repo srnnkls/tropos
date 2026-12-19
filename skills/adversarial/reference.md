@@ -1,6 +1,6 @@
 # Adversarial Techniques — Reference
 
-Sources for [SKILL.md](SKILL.md).
+Sources for `henia show 'adversarial'`.
 
 ## Round 1 — Frame Attack
 

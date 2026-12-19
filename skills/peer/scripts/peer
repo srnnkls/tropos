@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # peer - external-agent harness: registry-driven dispatch, role loading, idle-stall
-# watchdog, and self-parallelising fan-out to codex and pi. Identity lives in
+# watchdog, and self-parallelising fan-out to codex and omp. Identity lives in
 # reviewers.yaml for wire compatibility; peer maps it to CLI flags.
 set +m
 
@@ -115,7 +115,7 @@ _peer_fanout_usage() {
 }
 
 _peer_harness_usage() {
-  printf '%s\n' "usage: peer <codex|pi|claude> -o OUTFILE [--agent tester|implementer|reviewer] [-C DIR] [--model M] [--effort L] [--idle S] [--cap S] [PROMPT | --prompt-file FILE]"
+  printf '%s\n' "usage: peer <codex|omp|claude> -o OUTFILE [--agent tester|implementer|reviewer] [-C DIR] [--model M] [--effort L] [--idle S] [--cap S] [PROMPT | --prompt-file FILE]"
   printf '%s\n' "  Compatibility form for one harness. Registry-driven callers use fan-out instead."
   printf '%s\n' "  OUTFILE and prompt-file paths resolve beneath DIR; supply exactly one prompt source."
 }
@@ -208,7 +208,7 @@ _peer_markdown_role_body() {
   ' "$source"
 }
 
-# Codex enforces its own read-only sandbox. Pi has no per-command tool gate, and Claude's
+# Codex enforces its own read-only sandbox. Omp has no per-command tool gate, and Claude's
 # --allowedTools patterns do not gate Bash in print mode, so their reviewers only get a shell
 # behind an OS sandbox. The trailing workdir deny outranks the temp-dir allows above it, which
 # is what keeps a work tree that itself lives under /tmp read-only.
@@ -222,7 +222,7 @@ _peer_readonly_profile() {
   (subpath "/private/tmp")
   (subpath "/private/var/folders")
   (subpath "/dev")
-  (subpath "$HOME/.pi")
+  (subpath "$HOME/.omp")
   (subpath "$HOME/.claude")
   (subpath "${CODEX_HOME:-$HOME/.codex}")
   (subpath "$HOME/.cache")
@@ -346,10 +346,10 @@ _peer_hc_dispatch() {
       cmd=( codex -C "$workdir" -s "$codex_mode" -a never -c "model_reasoning_effort=$effort" )
       [[ -n "$codex_role_config" ]] && cmd+=( -c "$codex_role_config" )
       [[ -n "$model" ]] && cmd+=( -m "$model" ) ;;
-    pi)
-      cmd=( pi --provider "$provider" --model "$model" "${pi_tools[@]}" )
-      [[ -n "$pi_role_body" ]] && cmd+=( --append-system-prompt "$pi_role_body" )
-      [[ "$pi_thinking" == true ]] && cmd+=( --thinking "$effort" ) ;;
+    omp)
+      cmd=( omp --model "$omp_model" "${omp_tools[@]}" )
+      [[ -n "$omp_role_body" ]] && cmd+=( --append-system-prompt "$omp_role_body" )
+      [[ "$omp_thinking" == true ]] && cmd+=( --thinking "$effort" ) ;;
     claude)
       cmd=( claude --permission-mode dontAsk --tools "$claude_tools" \
             --allowedTools "$claude_tools" --effort "$effort" "${claude_sandbox[@]}" )
@@ -473,25 +473,24 @@ print("\n".join(s for s in (m.get("slug") for m in d.get("models") or []) if s))
   return 2
 }
 
-_peer_preflight_pi() {
+_peer_preflight_omp() {
   local provider=$1 model=$2 list
   [[ -n "$provider" && -n "$model" ]] || return 0
-  list=$(pi --list-models 2>/dev/null) || return 0
-  [[ -n "$list" ]] || return 0
-  if ! awk 'NR==1{exit !($1=="provider" && $2=="model")}' <<< "$list"; then
-    printf '%s\n' "peer: pi returned no provider table, so its providers could not be enumerated" >&2
-    printf '%s\n' "peer: this is an environment or credential fault, not a $REGISTRY error - dispatching so pi reports its own cause" >&2
+  list=$(omp models --json 2>/dev/null) || return 0
+  list=$(yq -p json -r '.models[] | .provider + " " + .id' <<< "$list" 2>/dev/null)
+  if [[ -z "$list" ]]; then
+    printf '%s\n' "peer: omp listed no models, so its providers could not be enumerated" >&2
+    printf '%s\n' "peer: this is an environment or credential fault, not a $REGISTRY error - dispatching so omp reports its own cause" >&2
     return 0
   fi
-  if ! awk -v p="$provider" 'NR>1 && $1==p{found=1} END{exit !found}' <<< "$list"; then
-    printf '%s\n' "peer: pi has no provider '$provider' (has: $(awk 'NR>1{print $1}' <<< "$list" | sort -u | tr '\n' ' '))" >&2
-    printf '%s\n' "peer: fix the provider in $REGISTRY - the pi installation itself is valid" >&2
+  if ! awk -v p="$provider" '$1==p{found=1} END{exit !found}' <<< "$list"; then
+    printf '%s\n' "peer: omp has no provider '$provider' (has: $(awk '{print $1}' <<< "$list" | sort -u | tr '\n' ' '))" >&2
+    printf '%s\n' "peer: fix the provider in $REGISTRY - the omp installation itself is valid" >&2
     return 2
   fi
-  # pi accepts and strips a redundant "<provider>/" prefix on the model name.
-  awk -v p="$provider" -v m="${model#"$provider/"}" 'NR>1 && $1==p && $2==m{found=1} END{exit !found}' <<< "$list" && return 0
-  printf '%s\n' "peer: pi provider '$provider' does not offer model '${model#"$provider/"}'" >&2
-  printf '%s\n' "peer: fix the model in $REGISTRY - the pi installation itself is valid" >&2
+  awk -v p="$provider" -v m="${model#"$provider/"}" '$1==p && $2==m{found=1} END{exit !found}' <<< "$list" && return 0
+  printf '%s\n' "peer: omp provider '$provider' does not offer model '${model#"$provider/"}'" >&2
+  printf '%s\n' "peer: fix the model in $REGISTRY - the omp installation itself is valid" >&2
   return 2
 }
 
@@ -657,7 +656,9 @@ if [[ "$cmd" == route ]]; then
     fi
   fi
   exec python3 "$SCRIPT_DIR/peer-route.py" \
-    --registry "$REGISTRY" --agents-dir "$route_agents" --workdir "$workdir" "${args[@]}"
+    --registry "$REGISTRY" --agents-dir "$route_agents" \
+    --templates-dir "${PEER_HC_TEMPLATES_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/herdr-core/templates}" \
+    --workdir "$workdir" "${args[@]}"
 fi
 
 # --- peer get: one registry field for a peer (id|alias) — for doc injection -----------
@@ -681,7 +682,7 @@ if [[ "$cmd" == get ]]; then
 fi
 
 # --- parallel fan-out over external agents — the DEFAULT action ----------------------
-if [[ "$cmd" != codex && "$cmd" != pi && "$cmd" != claude ]]; then
+if [[ "$cmd" != codex && "$cmd" != omp && "$cmd" != claude ]]; then
   if [[ -z "$cmd" ]]; then
     _peer_usage
     exit 0
@@ -796,7 +797,7 @@ if [[ "$cmd" != codex && "$cmd" != pi && "$cmd" != claude ]]; then
   (( ok > 0 )) && exit 0 || exit 1
 fi
 
-# --- single harness: codex|pi|claude (also the unit fan-out dispatches to) ------------
+# --- single harness: codex|omp|claude (also the unit fan-out dispatches to) ------------
 harness="$cmd"; shift
 effort=high; model=""; outfile=""; agent=""; workdir="$PWD"; prompt_file=""; idle=120; idle_set=0; cap=600; provider=""; peer_id=""; hc_round=""; hc_ws=""
 while (( $# )); do
@@ -837,8 +838,8 @@ else
 fi
 _peer_validate_agent "$agent" || exit 2
 # Idle base is harness-specific: gemini-on-Vertex's legitimate mid-generation silence runs
-# longer than codex's, so pi gets 180s vs codex's 120s before the prompt-size scaling.
-(( idle_set )) || { _base=$([[ "$harness" == pi ]] && printf 180 || printf 120); _auto=$(( _base + prompt_size / 500 )); idle=$(( _auto > cap ? cap : _auto )); }
+# longer than codex's, so omp gets 180s vs codex's 120s before the prompt-size scaling.
+(( idle_set )) || { _base=$([[ "$harness" == omp ]] && printf 180 || printf 120); _auto=$(( _base + prompt_size / 500 )); idle=$(( _auto > cap ? cap : _auto )); }
 _peer_validate "$effort" "$idle" "$cap" || exit 2
 [[ "$harness" == claude ]] && { _peer_validate_claude_effort "$effort" || exit 2; }
 case "$outfile" in /*) ;; *) outfile="$workdir/$outfile" ;; esac
@@ -852,28 +853,28 @@ fi
 execution_role="${agent:-reviewer}"
 case "$harness" in
   codex)  bin=codex ;;
-  pi)     bin=pi
+  omp)    bin=omp
           if [[ -z "$model" ]]; then
-            _def=$(yq -r '.defaults.pi // ""' "$REGISTRY")
+            _def=$(yq -r '.defaults.omp // ""' "$REGISTRY")
             [[ -n "$_def" ]] && { model="${MODEL[$_def]}"; : "${provider:=${PROVIDER[$_def]}}"; }
           fi ;;
   claude) bin=claude ;;
-  *) printf '%s\n' "peer: unknown harness '$harness' (use codex|pi|claude, or 'list'/'run')" >&2; exit 2 ;;
+  *) printf '%s\n' "peer: unknown harness '$harness' (use codex|omp|claude, or 'list'/'run')" >&2; exit 2 ;;
 esac
 command -v "$bin" >/dev/null 2>&1 || { printf '%s\n' "peer: $bin not found" >&2; exit 3; }
 case "$harness" in
   codex) _peer_preflight_codex "$model" || exit 2 ;;
-  pi)    _peer_preflight_pi "$provider" "$model" || exit 2 ;;
+  omp)   _peer_preflight_omp "$provider" "$model" || exit 2 ;;
 esac
 
 sandbox=read-only; attempts=2
-pi_tools=( --tools read,grep,find,ls )
+omp_tools=( --no-tools --tools read,grep,glob )
 claude_tools=Read,Grep,Glob
 claude_sandbox=()
 sandbox_wrap=()
 if [[ "$execution_role" == tester || "$execution_role" == implementer ]]; then
   sandbox=workspace-write; attempts=1
-  pi_tools=( --tools read,bash,edit,write,grep,find,ls )
+  omp_tools=( --no-tools --tools read,bash,edit,write,grep,glob )
   claude_tools=Read,Grep,Glob,Bash,Edit,Write
 elif [[ "$harness" != codex ]]; then
   command -v sandbox-exec >/dev/null 2>&1 || {
@@ -881,20 +882,26 @@ elif [[ "$harness" != codex ]]; then
     exit 3
   }
   sandbox_wrap=( sandbox-exec -p "$(_peer_readonly_profile "$workdir")" )
-  pi_tools=( --tools read,bash,grep,find,ls )
+  omp_tools=( --no-tools --tools read,bash,grep,glob )
   claude_tools=Read,Grep,Glob,Bash
+  # A terminal peer delivers its report as a file; the profile admits writes to the stage
+  # directory alone, so the write tool reaches nothing else.
+  if [[ -n "$hc_round" ]]; then
+    omp_tools=( --no-tools --tools read,bash,grep,glob,write )
+    claude_tools=Read,Grep,Glob,Bash,Write
+  fi
   # Claude's own Bash sandbox cannot nest inside this profile (sandbox_apply: Operation not
   # permitted), and a project's settings may enable it; the profile alone holds the shell.
   claude_sandbox=( --settings '{"sandbox":{"enabled":false}}' )
 fi
 
-codex_role_config=""; pi_role_body=""; claude_role_body=""
+codex_role_config=""; omp_role_body=""; claude_role_body=""
 if [[ -n "$agent" ]]; then
   if [[ "$harness" == codex ]]; then
     codex_role_config=$(_peer_codex_role_config "$agent") || exit $?
-  elif [[ "$harness" == pi ]]; then
-    pi_role_body=$(_peer_markdown_role_body "$agent") || exit $?
-    [[ -n "$pi_role_body" ]] || { printf '%s\n' "peer: Pi role definition has no body: $AGENTS_DIR/$agent.md" >&2; exit 3; }
+  elif [[ "$harness" == omp ]]; then
+    omp_role_body=$(_peer_markdown_role_body "$agent") || exit $?
+    [[ -n "$omp_role_body" ]] || { printf '%s\n' "peer: Omp role definition has no body: $AGENTS_DIR/$agent.md" >&2; exit 3; }
   else
     claude_role_body=$(_peer_markdown_role_body "$agent") || exit $?
     [[ -n "$claude_role_body" ]] || { printf '%s\n' "peer: Claude role definition has no body: $AGENTS_DIR/$agent.md" >&2; exit 3; }
@@ -902,8 +909,9 @@ if [[ -n "$agent" ]]; then
 fi
 if [[ "$execution_role" == reviewer ]]; then
   read_only_boundary="This is a read-only review assignment. You have a shell, and the work tree is enforced read-only underneath it: every write, edit, move, or stage attempt fails with 'Operation not permitted'. Use the shell to reach the artifact - diffs, logs, blame, test runs that write nothing. Commands that refresh git's index, git status among them, can fail on a read-only work tree; pass --no-optional-locks or establish the same fact another way.
-If the artifact stays out of reach - a remote you cannot fetch, a revision that is not here - report the review blocked, name what is missing, and emit no gates, findings, or strengths. Reconstructing the change from commit messages, file names, or surrounding prose and reporting it as reviewed is a fabricated report."
-  for _b in codex_role_config pi_role_body claude_role_body; do
+${hc_round:+The one writable place is ${outfile%/*}: write your report to $outfile there.
+}If the artifact stays out of reach - a remote you cannot fetch, a revision that is not here - report the review blocked, name what is missing, and emit no gates, findings, or strengths. Reconstructing the change from commit messages, file names, or surrounding prose and reporting it as reviewed is a fabricated report."
+  for _b in codex_role_config omp_role_body claude_role_body; do
     [[ -n "${!_b}" ]] && printf -v "$_b" '%s\n\n%s' "${!_b}" "$read_only_boundary" \
                       || printf -v "$_b" '%s' "$read_only_boundary"
   done
@@ -912,7 +920,7 @@ identity=$(_peer_identity "$peer_id")
 if [[ -n "$identity" ]]; then
   case "$harness" in
     codex) _body=codex_role_config ;;
-    pi)    _body=pi_role_body ;;
+    omp)   _body=omp_role_body ;;
     *)     _body=claude_role_body ;;
   esac
   if [[ -n "${!_body}" ]]; then
@@ -926,20 +934,23 @@ if [[ "$harness" == codex && -n "$codex_role_config" ]]; then
     python3 -c 'import json,sys; sys.stdout.write(json.dumps(sys.stdin.read()))')"
 fi
 
-pi_thinking=false
-[[ "$harness" == pi && -n "$provider" ]] && \
-  pi_thinking=$(prov="$provider" yq -r '.providers[strenv(prov)].thinking // false' "$REGISTRY")
+omp_thinking=false
+[[ "$harness" == omp && -n "$provider" ]] && \
+  omp_thinking=$(prov="$provider" yq -r '.providers[strenv(prov)].thinking // false' "$REGISTRY")
+# omp matches a bare model name fuzzily; "<provider>/<model>" selects it exactly.
+omp_model="$model"
+[[ -n "$provider" ]] && omp_model="$provider/${model#"$provider/"}"
 
 if [[ -n "$hc_round" ]]; then
   _peer_hc_dispatch
   exit $?
 fi
 
-codex_stdin=/dev/null; pi_stdin=/dev/null; claude_stdin=/dev/null
-codex_prompt=( "$prompt" ); pi_prompt=( "$prompt" ); claude_prompt=( "$prompt" )
+codex_stdin=/dev/null; omp_stdin=/dev/null; claude_stdin=/dev/null
+codex_prompt=( "$prompt" ); omp_prompt=( "$prompt" ); claude_prompt=( "$prompt" )
 if [[ -n "$prompt_file" ]]; then
   codex_stdin="$prompt_file"
-  codex_prompt=( - ); pi_prompt=( "@$prompt_file" )
+  codex_prompt=( - ); omp_prompt=( "@$prompt_file" )
   claude_stdin="$prompt_file"; claude_prompt=()
 fi
 
@@ -955,7 +966,7 @@ for (( attempt=1; attempt<=attempts; attempt++ )); do
 
   # Both harnesses are agentic and STREAM into the fifo so the idle watchdog applies.
   # Positional prompts keep stdin at EOF. Prompt files use Codex's documented '-' stdin,
-  # Pi's documented @file form, and Claude print mode's pipe input, so contents never
+  # omp's documented @file form, and Claude print mode's pipe input, so contents never
   # enter argv.
   if [[ "$harness" == codex ]]; then
     a=( exec -C "$workdir" -s "$sandbox" --skip-git-repo-check --json -o "$outfile" -c "model_reasoning_effort=$effort" )
@@ -963,12 +974,12 @@ for (( attempt=1; attempt<=attempts; attempt++ )); do
     [[ -n "$model" ]] && a+=( -m "$model" )
     python3 -c "$SESSION_EXEC" "$workdir" codex "${a[@]}" "${codex_prompt[@]}" \
       <"$codex_stdin" >"$fifo" 2>&1 &
-  elif [[ "$harness" == pi ]]; then
-    _targs=(); [[ "$pi_thinking" == true ]] && _targs=( --thinking "$effort" )
-    _role_args=(); [[ -n "$pi_role_body" ]] && _role_args=( --append-system-prompt "$pi_role_body" )
-    python3 -c "$SESSION_EXEC" "$workdir" "${sandbox_wrap[@]}" pi -p --mode json --provider "$provider" \
-      --model "$model" "${pi_tools[@]}" "${_role_args[@]}" "${_targs[@]}" \
-      "${pi_prompt[@]}" <"$pi_stdin" >"$fifo" 2>&1 &
+  elif [[ "$harness" == omp ]]; then
+    _targs=(); [[ "$omp_thinking" == true ]] && _targs=( --thinking "$effort" )
+    _role_args=(); [[ -n "$omp_role_body" ]] && _role_args=( --append-system-prompt "$omp_role_body" )
+    python3 -c "$SESSION_EXEC" "$workdir" "${sandbox_wrap[@]}" omp -p --mode json \
+      --model "$omp_model" "${omp_tools[@]}" "${_role_args[@]}" "${_targs[@]}" \
+      "${omp_prompt[@]}" <"$omp_stdin" >"$fifo" 2>&1 &
   else
     c=( -p --output-format stream-json --include-partial-messages --verbose \
         --no-session-persistence \

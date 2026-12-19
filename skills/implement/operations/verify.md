@@ -22,4 +22,4 @@ Do not rerun cleared focused commands. An agent success report never substitutes
 
 Read-only: never write tests or implementation, dispatch agents, edit scope documents, advance a checkpoint, commit, or move lifecycle state.
 
-Incomplete recovery state: name the exact recorded wave and stop at [continue](../../continue/SKILL.md). Gate passed: hand off to [scope](../../scope/SKILL.md) with `done <name>`.
+Incomplete recovery state: name the exact recorded wave and stop at continue (`henia show 'continue'`). Gate passed: hand off to scope (`henia show 'scope'`) with `done <name>`.

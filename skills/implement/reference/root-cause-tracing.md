@@ -24,4 +24,4 @@ Fix the narrowest shared source. Check another caller only when the shared fix g
 
 ## Cutoff
 
-One revised hypothesis may follow a falsified first. After two hypotheses for the same subject, report the unresolved evidence or decision. Fix-round limits: [review synthesis](../../review/reference/synthesis.md).
+One revised hypothesis may follow a falsified first. After two hypotheses for the same subject, report the unresolved evidence or decision. Fix-round limits: review synthesis (`henia show 'review.reference.synthesis'`).

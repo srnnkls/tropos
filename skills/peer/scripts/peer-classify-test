@@ -22,7 +22,7 @@ check() {
 
 # The regression: a run whose prompt, tool output, and report all discuss authentication
 # must not be classified from that content.
-check 'auth words in prompt and report are not an auth failure' pi ok \
+check 'auth words in prompt and report are not an auth failure' omp ok \
 '{"type":"message_end","message":{"role":"user","content":[{"type":"text","text":"Why would a service report that a user is not authenticated?"}]}}
 {"type":"message_end","message":{"role":"assistant","stopReason":"stop","content":[{"type":"text","text":"Because the token has expired or the api key is invalid_api_key."}]}}'
 
@@ -33,16 +33,20 @@ check 'sandbox permission-denied in tool output is not an auth failure' codex ok
 check 'codex model not entitled is misconfig' codex misconfig \
 '{"type":"error","message":"{\"type\":\"error\",\"status\":400,\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The '"'"'gpt-5.6-codex'"'"' model is not supported when using Codex with a ChatGPT account.\"}}"}'
 
-check 'vertex unknown model is misconfig' pi misconfig \
+check 'vertex unknown model is misconfig' omp misconfig \
 '{"type":"message_end","message":{"role":"assistant","stopReason":"error","content":[],"errorMessage":"{\"error\":{\"message\":\"Publisher model gemini-nope was not found or your project does not have access to it.\",\"code\":404,\"status\":\"Not Found\"}}"}}'
 
-check 'pi unknown provider is misconfig' pi misconfig \
-'Error: Unknown provider "nope". Use --list-models to see available providers/models.'
+check 'omp unknown model is misconfig' omp misconfig \
+'Model "nope/xyz" not found'
+
+check 'an omp stderr warning beside a finished turn is not a failure' omp ok \
+'Warning: no credential cache, using the login keychain
+{"type":"message_end","message":{"role":"assistant","stopReason":"stop","content":[{"type":"text","text":"OK"}]}}'
 
 check 'expired credentials are auth' codex auth \
 '{"type":"turn.failed","error":{"message":"{\"status\":401,\"error\":{\"message\":\"Your refresh_token is invalid; please run codex login again.\"}}"}}'
 
-check 'quota exhaustion is a limit, not auth' pi limit \
+check 'quota exhaustion is a limit, not auth' omp limit \
 '{"type":"message_end","message":{"role":"assistant","stopReason":"error","content":[],"errorMessage":"{\"error\":{\"code\":429,\"message\":\"Quota exceeded for requests\"}}"}}'
 
 check 'claude error result is reported, not swallowed' claude error \

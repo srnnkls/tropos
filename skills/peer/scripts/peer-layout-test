@@ -40,7 +40,7 @@ mkdir -p "$tmp/bin" "$tmp/repo/agents" "$tmp/repo/prompts"
 cat >"$tmp/registry.yaml" <<'REG'
 reviewers:
   - id: model-known
-    harness: pi
+    harness: omp
     provider: stubprov
     model: good-model
     alias: model-known
@@ -48,7 +48,7 @@ reviewers:
     native: false
     peer: true
 defaults:
-  pi: model-known
+  omp: model-known
 REG
 cat >"$tmp/repo/agents/tester.md" <<'ROLE'
 ---
@@ -57,21 +57,19 @@ name: tester
 Return the requested fixture report.
 ROLE
 printf '%s\n' 'fixture prompt' >"$tmp/repo/prompts/request.txt"
-cat >"$tmp/bin/pi" <<'STUB'
+cat >"$tmp/bin/omp" <<'STUB'
 #!/usr/bin/env bash
-for arg in "$@"; do
-  [[ "$arg" == --list-models ]] || continue
-  printf '%s\n' 'provider  model  context  max-out  thinking  images' \
-    'stubprov  good-model  1.0M  65.5K  yes  yes'
+if [[ "${1:-}" == models && "${2:-}" == --json ]]; then
+  printf '%s\n' '{"models":[{"provider":"stubprov","id":"good-model"}]}'
   exit 0
-done
-if [[ -n "${PI_DUMP:-}" ]]; then
-  printf '%s\n' "$@" >"$PI_DUMP"
-  pwd -P >"$PI_DUMP.cwd"
+fi
+if [[ -n "${OMP_DUMP:-}" ]]; then
+  printf '%s\n' "$@" >"$OMP_DUMP"
+  pwd -P >"$OMP_DUMP.cwd"
 fi
 printf '%s\n' '{"type":"message_end","message":{"role":"assistant","stopReason":"stop","content":[{"type":"text","text":"OK"}]}}'
 STUB
-chmod +x "$tmp/bin/pi"
+chmod +x "$tmp/bin/omp"
 
 dispatch_env=( env PEER_REGISTRY="$tmp/registry.yaml" PATH="$tmp/bin:$PATH" )
 
@@ -142,7 +140,7 @@ want_ok 'fan-out rejects a .tropos/peer outdir with a malformed run segment' 2 \
   -- "$PEER" -d "$tmp/repo/.tropos/peer/subj/whenever/stage" --peers model-known 'ping'
 
 want_ok 'single-harness rejects a non-conforming .tropos/peer outfile' 2 \
-  -- "$PEER" pi -o "$tmp/repo/.tropos/peer/subj/$run/stage/extra/x.yaml" 'ping'
+  -- "$PEER" omp -o "$tmp/repo/.tropos/peer/subj/$run/stage/extra/x.yaml" 'ping'
 
 # A path with no .tropos/peer component stays out of the convention's jurisdiction.
 want_ok 'a non-.tropos/peer outdir is not layout-checked' 2 \
@@ -173,7 +171,7 @@ grep -q 'outside .tropos/peer/' <(
 # --- path output and -C-relative dispatch paths --------------------------------------
 fanout_dir=$("$PEER" path path-consumer fan-out --run "$fixed_run" -C "$tmp/repo")
 want_ok 'fan-out accepts the absolute output of peer path' 0 -- \
-  "${dispatch_env[@]}" PI_DUMP="$tmp/fanout-absolute.argv" \
+  "${dispatch_env[@]}" OMP_DUMP="$tmp/fanout-absolute.argv" \
   "$PEER" -C "$tmp/repo" -d "$fanout_dir" --peers model-known \
   --agent tester --cap 30 'ping'
 [[ -s "$fanout_dir/model-known.yaml" ]] \
@@ -182,8 +180,8 @@ want_ok 'fan-out accepts the absolute output of peer path' 0 -- \
 
 single_dir=$("$PEER" path path-consumer single-harness --run "$fixed_run" -C "$tmp/repo")
 want_ok 'single-harness accepts an outfile beneath peer path output' 0 -- \
-  "${dispatch_env[@]}" PI_DUMP="$tmp/single-absolute.argv" \
-  "$PEER" pi -C "$tmp/repo" -o "$single_dir/report.yaml" --agent tester \
+  "${dispatch_env[@]}" OMP_DUMP="$tmp/single-absolute.argv" \
+  "$PEER" omp -C "$tmp/repo" -o "$single_dir/report.yaml" --agent tester \
   --provider stubprov --model good-model --cap 30 'ping'
 [[ -s "$single_dir/report.yaml" ]] \
   && ok 'single-harness writes beneath the peer path output' \
@@ -191,7 +189,7 @@ want_ok 'single-harness accepts an outfile beneath peer path output' 0 -- \
 
 relative_fanout=".tropos/peer/relative-paths/$fixed_run/fan-out"
 want_ok 'fan-out resolves relative -d and --prompt-file beneath -C' 0 -- \
-  "${dispatch_env[@]}" PI_DUMP="$tmp/fanout-relative.argv" \
+  "${dispatch_env[@]}" OMP_DUMP="$tmp/fanout-relative.argv" \
   "$PEER" -C "$tmp/repo" -d "$relative_fanout" --peers model-known \
   --agent tester --cap 30 --prompt-file prompts/request.txt
 [[ -s "$tmp/repo/$relative_fanout/model-known.yaml" ]] \
@@ -207,8 +205,8 @@ grep -qxF "@$tmp/repo/prompts/request.txt" "$tmp/fanout-relative.argv" \
 relative_single_dir=$("$PEER" path relative-paths single-harness --run "$fixed_run" -C "$tmp/repo")
 relative_out="${relative_single_dir#"$tmp/repo/"}/report.yaml"
 want_ok 'single-harness resolves relative -o and --prompt-file beneath -C' 0 -- \
-  "${dispatch_env[@]}" PI_DUMP="$tmp/single-relative.argv" \
-  "$PEER" pi -C "$tmp/repo" -o "$relative_out" --agent tester \
+  "${dispatch_env[@]}" OMP_DUMP="$tmp/single-relative.argv" \
+  "$PEER" omp -C "$tmp/repo" -o "$relative_out" --agent tester \
   --provider stubprov --model good-model --cap 30 --prompt-file prompts/request.txt
 [[ -s "$tmp/repo/$relative_out" ]] \
   && ok 'relative -o writes beneath -C' \

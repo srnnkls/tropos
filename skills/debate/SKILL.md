@@ -18,7 +18,7 @@ henia:
 
 # Start Debate Skill
 
-Moderate with [reference.md](reference.md).
+Moderate with `henia show 'debate.reference'`.
 
 ::::head
 
@@ -26,7 +26,7 @@ Moderate with [reference.md](reference.md).
 
 ### Step 1: Initialize Debate
 
-Slug the topic and a context of at most 3 words ("API Design" → `api-design`), create `.tropos/debate/` if missing, copy [templates/debate-scratchpad.md](templates/debate-scratchpad.md) to `.tropos/debate/{topic}_{context}.md`.
+Slug the topic and a context of at most 3 words ("API Design" → `api-design`), create `.tropos/debate/` if missing, copy `henia show 'debate.templates.debate-scratchpad'` to `.tropos/debate/{topic}_{context}.md`.
 
 ### Step 2: Configure Teams
 
@@ -43,12 +43,12 @@ Then ask the stance of Red (challenger/skeptic), Blue (defender/advocate), and e
 
 ### Step 3: Spawn Opening Arguments (Parallel)
 
-Fill [templates/team-prompt.md](templates/team-prompt.md) once per team and launch all team subagents in one message using the harness's delegation mechanism.
+Fill `henia show 'debate.templates.team-prompt'` once per team and launch all team subagents in one message using the harness's delegation mechanism.
 
 ### Step 4: Monitor and Moderate
 
 1. Summarize the scratchpad's key points to the user.
-2. Run the checks in [reference.md#interventions](reference.md#interventions) and write each failed check's intervention to Moderator Notes.
+2. Run the checks in reference.md#interventions (`henia show 'debate.reference#interventions'`) and write each failed check's intervention to Moderator Notes.
 3. Ask the user: advance to rebuttals, request a synthesis round, or conclude.
 
 ### Step 5: Rebuttal Round (Sequential)

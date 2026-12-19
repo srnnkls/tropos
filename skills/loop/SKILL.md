@@ -45,8 +45,8 @@ Focus: $ARGUMENTS
 
 :$loop authorizes strict delegated implementation; the orchestrator authors no tests or production code.
 
-1. Read matching scopes and their `tasks.yaml`; gate each selected scope per [execute.md](../implement/operations/execute.md#1-load-and-gate-the-scope).
-2. Run [operations/iterate.md](operations/iterate.md) once per dependency batch.
+1. Read matching scopes and their `tasks.yaml`; gate each selected scope per `henia show 'implement.operations.execute#1-load-and-gate-the-scope'`.
+2. Run `henia show 'loop.operations.iterate'` once per dependency batch.
 3. Stop when all tasks are done, a blocker is reported, or ten batch iterations complete.
 
 :::

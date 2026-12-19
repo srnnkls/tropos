@@ -6,7 +6,7 @@
 2. Order uncovered (`partial`/`missing`) areas by [Impact × Uncertainty](#prioritization-heuristic), Scope first. Hold back a question whose answer depends on one still open.
 3. Ask one area's questions per batch, with options.
 4. [Re-evaluate](#re-evaluation-between-batches) remaining questions.
-5. Repeat until the [question limit](issue-types.md) is reached, no question scoring 6 or more remains, or the user signals "enough clarification".
+5. Repeat until the question limit (`henia show 'scope.reference.issue-types'`) is reached, no question scoring 6 or more remains, or the user signals "enough clarification".
 6. Record every gap left unasked under `assumptions` in `validation.yaml` with the default taken; set `load_bearing: true` when a different answer would change tasks, interfaces, or the data model.
 
 ## Question Format
@@ -21,7 +21,7 @@ Each question in a batch:
 
 Allow multiple answers only when they make sense; headers are the area name, max 12 chars.
 
-A batch holds at most 3 questions; every question counts against the issue type's [question limit](issue-types.md).
+A batch holds at most 3 questions; every question counts against the issue type's question limit (`henia show 'scope.reference.issue-types'`).
 
 When codebase patterns, industry standards, or project conventions favor one option, list it first and append "(Recommended)" to its label.
 

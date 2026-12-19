@@ -15,7 +15,7 @@ henia:
 
 # Adversarial Focus
 
-Sources: [reference.md](reference.md).
+Sources: `henia show 'adversarial.reference'`.
 
 ## Behavioral Rules
 

@@ -192,6 +192,10 @@ check 'a terminal reviewer launches behind a profile that opens only its stage d
 grep -qE 'enabled[\\"]*:false' "$tmp/launchers.reviewer"
 check 'a terminal claude reviewer runs its shell under the reviewer profile alone' $?
 
+grep -qE 'Read\\?,Grep\\?,Glob\\?,Bash\\?,Write' "$tmp/launchers.reviewer" \
+  && grep -qE "one\\\\? writable\\\\? place\\\\? is\\\\? [^ ]*\\.tropos/peer/subject/$run_id/reviewer-sandbox" "$tmp/launchers.reviewer"
+check 'a terminal reviewer may write its report, and is told where' $?
+
 fanout_one() {  # STAGE ROLE EXTRA-ENV...
   local stage=$1 role=$2; shift 2
   local dir; dir=$("$PEER" path subject "$stage" --run "$run_id" -C "$tmp")

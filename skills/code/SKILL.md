@@ -65,7 +65,7 @@ No operation is inferred from an ordinary task outside explicit skill invocation
 
 ## Implementation Context
 
-- Orient per [AGENTS.md](../../instructions/AGENTS.md#tools-and-context). Query callers, callees, or references only for a changed symbol whose immediate relationship is unresolved.
+- Orient per the Global Agent Contract's Tools and context section. Query callers, callees, or references only for a changed symbol whose immediate relationship is unresolved.
 - Before writing source, apply the `code.conformance` providers. Read each `code.style` provider once and only the topic files the change needs.
 - Execute directly unless explicit :$implement activated the strict delegated pipeline.
 
@@ -80,23 +80,23 @@ Before writing source in a language:
 
 ## Test Context
 
-Conventions: a `test.conventions` provider ([test slots](../test/SKILL.md#slots)), else nearby tests; load a language test guide only when neither settles the pattern. The [test skill](../test/SKILL.md) owns count, time, attempt, tooling, and exploration ceilings.
+Conventions: a `test.conventions` provider (test slots: `henia show 'test#slots'`), else nearby tests; load a language test guide only when neither settles the pattern. The test skill (`henia show 'test'`) owns count, time, attempt, tooling, and exploration ceilings.
 
 ## Review Roles
 
 | Role | Gates | Canonical focus |
 |---|---|---|
-| General | Correctness, Security, Performance | [general.md](reference/roles/general.md) |
-| Architecture | Architecture | [architecture.md](reference/roles/architecture.md) |
-| Compliance | Style | [compliance.md](reference/roles/compliance.md) |
-| Abstractions | Abstractions | [abstractions.md](reference/roles/abstractions.md) |
+| General | Correctness, Security, Performance | `henia show 'code.reference.roles.general'` |
+| Architecture | Architecture | `henia show 'code.reference.roles.architecture'` |
+| Compliance | Style | `henia show 'code.reference.roles.compliance'` |
+| Abstractions | Abstractions | `henia show 'code.reference.roles.abstractions'` |
 
-Write each role prompt per [review dispatch prompt](../review/reference/harnesses.md#dispatch-prompt) and dispatch per [concurrent dispatch](../review/reference/harnesses.md#concurrent-dispatch); role files supply behavior. [Review synthesis](../review/reference/synthesis.md) owns disposition, grouping, user decisions, targeted re-review, and stopping.
+Write each role prompt per review dispatch prompt (`henia show 'review.reference.harnesses#dispatch-prompt'`) and dispatch per concurrent dispatch (`henia show 'review.reference.harnesses#concurrent-dispatch'`); role files supply behavior. Review synthesis (`henia show 'review.reference.synthesis'`) owns disposition, grouping, user decisions, targeted re-review, and stopping.
 
 :::references
-- [reference/playbook.md](reference/playbook.md) — bounded edge-case handling
-- [reference/checklist.md](reference/checklist.md) — gate checklist
-- [review report](../review/reference/report.md) — YAML schemas
-- [review finding bar](../review/reference/finding-bar.md) — admission and sufficiency
-- [review synthesis](../review/reference/synthesis.md) — disposition and round limits
+- `henia show 'code.reference.playbook'` — bounded edge-case handling
+- `henia show 'code.reference.checklist'` — gate checklist
+- review report (`henia show 'review.reference.report'`) — YAML schemas
+- review finding bar (`henia show 'review.reference.finding-bar'`) — admission and sufficiency
+- review synthesis (`henia show 'review.reference.synthesis'`) — disposition and round limits
 :::

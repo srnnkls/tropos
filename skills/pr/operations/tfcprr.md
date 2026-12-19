@@ -4,4 +4,4 @@ allowed-tools: Bash(gh review *), Bash(gh pr *), Bash(git add *), Bash(git commi
 
 # tfcprr — delegate to the `tfcprr` skill
 
-Invoke Skill `tfcprr` with the `$ARGUMENTS` after the leading `tfcprr` token; the [`comments` output](../SKILL.md#output) maps each verdict to its flags.
+Invoke Skill `tfcprr` with the `$ARGUMENTS` after the leading `tfcprr` token; the `comments` output (`henia show 'pr#output'`) maps each verdict to its flags.

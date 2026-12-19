@@ -14,7 +14,7 @@ fails=0
 cat >"$tmp/registry.yaml" <<'REG'
 reviewers:
   - id: model-known
-    harness: pi
+    harness: omp
     provider: stubprov
     model: good-model
     alias: model-known
@@ -23,7 +23,7 @@ reviewers:
     peer: true
     fanout_was: [legacy-known]
   - id: model-absent
-    harness: pi
+    harness: omp
     provider: stubprov
     model: missing-model
     alias: model-absent
@@ -39,17 +39,16 @@ reviewers:
     native: false
     peer: true
 defaults:
-  pi: model-known
+  omp: model-known
 REG
 
 mkdir -p "$tmp/bin"
-cat >"$tmp/bin/pi" <<'STUB'
+cat >"$tmp/bin/omp" <<'STUB'
 #!/usr/bin/env bash
-for a in "$@"; do [[ "$a" == --list-models ]] || continue
-  printf '%s\n' 'provider  model  context  max-out  thinking  images' \
-    'stubprov  good-model  1.0M  65.5K  yes  yes'
+if [[ "${1:-}" == models && "${2:-}" == --json ]]; then
+  printf '%s\n' '{"models":[{"provider":"stubprov","id":"good-model"}]}'
   exit 0
-done
+fi
 [[ -n "${ARGV_DUMP:-}" ]] && printf '%s\n' "$@" >"$ARGV_DUMP"
 role_next=0
 for a in "$@"; do
@@ -72,7 +71,7 @@ if [[ "${STUB_MODE:-}" == server_403 ]]; then
 fi
 printf '%s\n' '{"type":"message_end","message":{"role":"assistant","stopReason":"stop","content":[{"type":"text","text":"OK"}]}}'
 STUB
-chmod +x "$tmp/bin/pi"
+chmod +x "$tmp/bin/omp"
 
 cat >"$tmp/bin/codex" <<'STUB'
 #!/usr/bin/env bash
@@ -168,7 +167,7 @@ want_boundary() {  # NAME HARNESS EXTRA-ARGS...
     printf 'FAIL  %s: no %q in %s argv\n' "$name" "$boundary_want" "$harness"; (( fails++ ))
   fi
 }
-want_boundary 'a pi reviewer is told its work tree is read-only'     pi --provider stubprov --model good-model
+want_boundary 'an omp reviewer is told its work tree is read-only'     omp --provider stubprov --model good-model
 want_boundary 'a claude reviewer is told its work tree is read-only' claude --model stub-model
 
 # --- Claude's own Bash sandbox cannot nest inside the reviewer profile ------------------
@@ -188,7 +187,7 @@ probe_dir=$("$PEER" path fanout sandbox --run "$fanout_run" -C "$tmp")
 probe_run() {  # ROLE-ARGS...
   local probe="$tmp/probe.${1:-reviewer}"; rm -f "$probe"
   PROBE_WRITE="$probe" PEER_REGISTRY="$tmp/registry.yaml" PATH="$tmp/bin:$PATH" \
-    "$PEER" pi -o "$probe_dir/${1:-reviewer}.yaml" -C "$tmp" --provider stubprov \
+    "$PEER" omp -o "$probe_dir/${1:-reviewer}.yaml" -C "$tmp" --provider stubprov \
     --model good-model --cap 30 "${@:2}" 'ping' >/dev/null 2>&1
   [[ -e "$probe" ]] && echo wrote || echo denied
 }
@@ -219,7 +218,7 @@ role_dispatch() {  # HARNESS
   local harness=$1 dump="$tmp/role.$1" dir rc
   local -a extra=()
   dir=$("$PEER" path roles "$harness" --run "$fanout_run" -C "$tmp")
-  [[ "$harness" == pi ]] && extra=( --provider stubprov --model good-model )
+  [[ "$harness" == omp ]] && extra=( --provider stubprov --model good-model )
   ROLE_DUMP="$dump" PEER_REGISTRY="$tmp/registry.yaml" PATH="$tmp/bin:$PATH" \
     "$PEER" "$harness" -o "$dir/result.yaml" -C "$tmp" --agent tester --cap 30 \
       "${extra[@]}" 'ping' >/dev/null 2>"$tmp/role.$harness.err"
@@ -232,16 +231,16 @@ role_dispatch() {  # HARNESS
     (( fails++ ))
   fi
 }
-for harness in codex pi claude; do role_dispatch "$harness"; done
+for harness in codex omp claude; do role_dispatch "$harness"; done
 
 if [[ -s "$tmp/role.codex" ]] \
-    && cmp -s "$tmp/role.codex" "$tmp/role.pi" \
+    && cmp -s "$tmp/role.codex" "$tmp/role.omp" \
     && cmp -s "$tmp/role.codex" "$tmp/role.claude" \
     && grep -qF 'WORKTREE_MARKDOWN_ROLE_BODY' "$tmp/role.codex" \
     && ! grep -qF 'WORKTREE_FRONTMATTER_MUST_NOT_LEAK' "$tmp/role.codex"; then
-  printf 'ok    codex, pi, and claude receive the same worktree Markdown role body\n'
+  printf 'ok    codex, omp, and claude receive the same worktree Markdown role body\n'
 else
-  printf 'FAIL  codex, pi, and claude receive the same worktree Markdown role body\n'
+  printf 'FAIL  codex, omp, and claude receive the same worktree Markdown role body\n'
   (( fails++ ))
 fi
 
@@ -250,7 +249,7 @@ bundled_workdir="$tmp/bundled-workdir"
 mkdir -p "$bundled_workdir"
 bundled_dir=$("$PEER" path roles bundled --run "$fanout_run" -C "$bundled_workdir")
 ROLE_DUMP="$tmp/role.bundled" PEER_REGISTRY="$tmp/registry.yaml" PATH="$tmp/bin:$PATH" \
-  "$PEER" pi -o "$bundled_dir/result.yaml" -C "$bundled_workdir" --agent tester \
+  "$PEER" omp -o "$bundled_dir/result.yaml" -C "$bundled_workdir" --agent tester \
     --provider stubprov --model good-model --cap 30 'ping' >/dev/null 2>"$tmp/role.bundled.err"
 bundled_rc=$?
 if (( bundled_rc == 0 )) \
@@ -268,7 +267,7 @@ mkdir -p "$partial_workdir/agents"
 printf '%s\n' 'unrelated role' >"$partial_workdir/agents/reviewer.md"
 partial_dir=$("$PEER" path roles partial --run "$fanout_run" -C "$partial_workdir")
 ROLE_DUMP="$tmp/role.partial" PEER_REGISTRY="$tmp/registry.yaml" PATH="$tmp/bin:$PATH" \
-  "$PEER" pi -o "$partial_dir/result.yaml" -C "$partial_workdir" --agent tester \
+  "$PEER" omp -o "$partial_dir/result.yaml" -C "$partial_workdir" --agent tester \
     --provider stubprov --model good-model --cap 30 'ping' >/dev/null 2>"$tmp/role.partial.err"
 partial_rc=$?
 if (( partial_rc == 0 )) \

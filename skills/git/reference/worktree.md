@@ -7,7 +7,7 @@ git worktree list 2>/dev/null
 
 ## When to Use
 
-Use for feature work needing isolation from the current workspace, parallel work on several branches, or before executing an implementation plan. Not for quick fixes on the current branch or single-file changes. `implement` works in this worktree.
+Every agent branch lives in a worktree (`henia show 'git#checkouts'`). `implement` works in this worktree.
 
 ## Directory Selection
 

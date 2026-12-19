@@ -4,7 +4,7 @@ Find one reachable trigger and wrong outcome, then fix the narrowest shared sour
 
 ## Boundary
 
-Orient per [AGENTS.md](../../../instructions/AGENTS.md#tools-and-context). Investigate only while it resolves a blocking unknown for the reported failure.
+Orient per the Global Agent Contract's Tools and context section. Investigate only while it resolves a blocking unknown for the reported failure.
 
 ## 1. Reproduce
 
@@ -16,11 +16,11 @@ If it does not reproduce, report the missing evidence and stop.
 
 ## 2. Diagnose
 
-Apply [root-cause-tracing.md](../reference/root-cause-tracing.md).
+Apply `henia show 'implement.reference.root-cause-tracing'`.
 
 ## 3. Fix Through Strict TDD
 
-1. Dispatch a tester for the minimal reproducer under the [test skill](../../test/SKILL.md) ceilings; verify RED once.
+1. Dispatch a tester for the minimal reproducer under the test skill (`henia show 'test'`) ceilings; verify RED once.
 2. Dispatch an implementer for the narrowest shared fix; verify GREEN once.
 3. Run one concurrent Phase C review wave.
 
@@ -30,5 +30,5 @@ Stop when the reproducer passes, directly affected native validation passes, rev
 
 ## Reference
 
-- [root-cause-tracing.md](../reference/root-cause-tracing.md) — bounded call-chain tracing
-- [../reference/finding-bar.md](../../review/reference/finding-bar.md) — reachable-failure and sufficiency rules
+- `henia show 'implement.reference.root-cause-tracing'` — bounded call-chain tracing
+- `henia show 'review.reference.finding-bar'` — reachable-failure and sufficiency rules

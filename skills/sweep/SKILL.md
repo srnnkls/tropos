@@ -38,7 +38,7 @@ Run [scripts/inventory](scripts/inventory) `[project-path ...]`, resolved agains
 - `agents`: every local hc terminal whose program reports a status, with `address`, `name`, `ws` label, `harness`, `status`, `status_since` (when that status began), current `directory` and `tracking`: `tracked` with the newest memex `session` of its harness in that directory (`last_turn_at`, `resume_command`), else `untracked`;
 - `branches`: upstream, commits `ahead` of the default branch, the worktree checking it out, and `merge`: `ancestry` when `--merged` lists it, `pull_request` when a merged PR's head equals its tip, else `unmerged` with any `open_pull_request`;
 - `worktrees`: `head` (`branch` or `detached`) and `uncommitted_entries`;
-- `scopes`: each active scope with its `open_tasks` (tasks not `done`), per [scope location](../scope/SKILL.md#scope-location);
+- `scopes`: each active scope with its `open_tasks` (tasks not `done`), per scope location (`henia show 'scope#scope-location'`);
 - `tool_state`: output of every `sweep.state` provider command that printed something at the root, and `slot_problems`;
 - `previous_handoff`: the path of `.tropos/sweep.md` when one exists.
 

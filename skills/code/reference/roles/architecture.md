@@ -4,4 +4,4 @@ Own only the Architecture gate. Report reachable structural defects from the cha
 
 Use the supplied structural context first. Take the definition-level diff when a code range exists, and query callers, callees, or references for one named changed symbol only when its immediate blast radius is unresolved.
 
-Apply the [finding bar](../../../review/reference/finding-bar.md); return only the requested reviewer schema.
+Apply the finding bar (`henia show 'review.reference.finding-bar'`); return only the requested reviewer schema.

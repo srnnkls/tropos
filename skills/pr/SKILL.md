@@ -23,7 +23,7 @@ All other shell lives in [scripts/pr-context](scripts/pr-context), resolved agai
 
 !`scripts/pr-context $ARGUMENTS`
 
-Slot providers: the `review.criteria` providers; see [review slots](../review/SKILL.md#slots). Script sections, in order: `== pr ==` (metadata), `== inline comments ==` (`node_id` feeds `tfcprr --comment`; `original_line` anchors the outdated check), `== unresolved threads ==` (resolved threads collapse; don't re-litigate), `== review bodies ==` and `== conversation ==` (not line-anchored), `== diff ==` (HEAD, first 800 lines). The `review` route adds `== review context ==` (body, size, files, commits) and `== pending drafts ==` after `== pr ==`.
+Slot providers: the `review.criteria` providers; see review slots (`henia show 'review#slots'`). Script sections, in order: `== pr ==` (metadata), `== inline comments ==` (`node_id` feeds `tfcprr --comment`; `original_line` anchors the outdated check), `== unresolved threads ==` (resolved threads collapse; don't re-litigate), `== review bodies ==` and `== conversation ==` (not line-anchored), `== diff ==` (HEAD, first 800 lines). The `review` route adds `== review context ==` (body, size, files, commits) and `== pending drafts ==` after `== pr ==`.
 
 On the `tfcprr` route the script exits silently. If it printed `no-pr`, ask for the PR number and re-run with the route and `<number>`.
 
@@ -34,8 +34,8 @@ Requires the `gh-review` extension (`gh extension install srnnkls/gh-review`), e
 :::routes{ordered protocol}
 | Pattern | Route | Action |
 |---|---|---|
-| `tfcprr` (with or without args) | Close addressed threads | Read and follow [operations/tfcprr.md](operations/tfcprr.md) |
-| `review` with or without a PR number or URL | Review a PR | Read and follow [operations/review.md](operations/review.md) |
+| `tfcprr` (with or without args) | Close addressed threads | Read and follow `henia show 'pr.operations.tfcprr'` |
+| `review` with or without a PR number or URL | Review a PR | Read and follow `henia show 'pr.operations.review'` |
 | `comments`, a bare PR number, or empty | Assess comments | This file — `comments` below |
 :::
 
@@ -62,7 +62,7 @@ One block per comment, grouped by file:
   Action:    accept | reject | defer | needs-discussion
 ```
 
-Close with a two-bullet verdict: comments to address, comments to dismiss. Then close every unresolved thread in one pass via [operations/tfcprr.md](operations/tfcprr.md):
+Close with a two-bullet verdict: comments to address, comments to dismiss. Then close every unresolved thread in one pass via `henia show 'pr.operations.tfcprr'`:
 
 - Accepted: invoke Skill `tfcprr` with `--comment <node_id>` per thread, plus `--reply` and `-m`.
 - Dismissed: `tfcprr --resolve-only` per thread. With nothing to address, this is the whole close-out.

@@ -35,18 +35,18 @@ henia:
 
 # Continue Implementation
 
-Resume the exact wave recorded by an explicit :$implement run, never restart from task status alone. Recovery order: [checkpoint-format.md](../implement/reference/checkpoint-format.md#recovery-priority); otherwise the next dependency-ready batch.
+Resume the exact wave recorded by an explicit :$implement run, never restart from task status alone. Recovery order: `henia show 'implement.reference.checkpoint-format#recovery-priority'`; otherwise the next dependency-ready batch.
 
 ## 1. Resolve State
 
 1. Resolve the named scope or the unique most-recent checkpoint. If none exists, report that `$implement <target>` must start the run.
 2. In one batched read, load checkpoint, config, scope, tasks, optional dependencies, validation, review, and existing report directories.
 3. Activate the recorded branch/worktree and verify the recorded commit against the live tree.
-4. Apply the resume rule of [base-drift-preflight.md](../implement/reference/base-drift-preflight.md) before new mutation.
+4. Apply the resume rule of `henia show 'implement.reference.base-drift-preflight'` before new mutation.
 
 ## 2. Validate Recovery
 
-Keep the recorded routing snapshot and validate it through [configuration.md](../implement/reference/configuration.md). A recorded route that no longer exists is a blocker: report it and ask; never substitute.
+Keep the recorded routing snapshot and validate it through `henia show 'implement.reference.configuration'`. A recorded route that no longer exists is a blocker: report it and ask; never substitute.
 
 Report the branch and last commit; current batch, tasks, phase, and status; in-flight mutations; existing report directories; and the one wave that will resume.
 
@@ -54,7 +54,7 @@ Report the branch and last commit; current batch, tasks, phase, and status; in-f
 
 ### Mutating wave
 
-Accept an entry only if, comparing its baseline/current diff with any saved report, its RED/GREEN/fix gate now passes. Otherwise rewrite its prompt per [dispatch](../implement/reference/subagent-workflow.md#dispatch) and redispatch that exact task and phase with its partial edits and evidence; the user-issued :$continue authorizes this. Dispatch all missing tasks in one message, with one checkpoint write before and one after.
+Accept an entry only if, comparing its baseline/current diff with any saved report, its RED/GREEN/fix gate now passes. Otherwise rewrite its prompt per dispatch (`henia show 'implement.reference.subagent-workflow#dispatch'`) and redispatch that exact task and phase with its partial edits and evidence; the user-issued :$continue authorizes this. Dispatch all missing tasks in one message, with one checkpoint write before and one after.
 
 ### Read-only review wave
 
@@ -62,13 +62,13 @@ Keep existing reports; dispatch only missing configured reports (holistic ones f
 
 ### Next batch
 
-Follow [execute.md](../implement/operations/execute.md) from a fresh snapshot.
+Follow `henia show 'implement.operations.execute'` from a fresh snapshot.
 
 ## Failure Rules
 
 - A failed redispatch: preserve partial mutations, update their evidence, and pause.
-- Recovered RED evidence: [canonical RED gate](../test/SKILL.md#red). Never restart a cleared phase or reopen cleared findings.
-- Review results: [review result gate](../review/reference/harnesses.md#results) against the recorded snapshot.
+- Recovered RED evidence: canonical RED gate (`henia show 'test#red'`). Never restart a cleared phase or reopen cleared findings.
+- Review results: review result gate (`henia show 'review.reference.harnesses#results'`) against the recorded snapshot.
 
 ## Completion
 
