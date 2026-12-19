@@ -9,6 +9,7 @@ uv = "0.13.9"
 "github:srnnkls/phora" = "0.5.0"
 "github:srnnkls/fas" = "0.1.0-alpha.15"
 yq = "4.54.3"
+"github:noirbizarre/gh-settings" = "0.3.0"
 
 [tasks.composition]
 description = "Generate COMPOSITION.md from the skills' slots"
