@@ -19,6 +19,7 @@ let loqui = import loqui in
   },
 }
 & loqui.ci
+& loqui.git
 & {
   github-actions.workflow.jobs.gate.strategy.matrix.os = ["macos-latest"],
   github-actions.setup.bash = { name = "Install bash 5, which peer needs", run = "brew install bash" },
