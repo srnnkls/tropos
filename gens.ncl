@@ -15,6 +15,11 @@ let loqui = import loqui in
       glob = ["skills/**", "agents/**", "instructions/**", "henia.toml", "henia.lock"],
       check = "henia lint",
     },
+    fast.composition = {
+      glob = ["skills/*/SKILL.md", "scripts/composition", "henia.toml", "henia.lock"],
+      check = "scripts/composition --check",
+      fix = "scripts/composition",
+    },
     heavy.test = { check = "mise run test", exclusive = true },
   },
 }
