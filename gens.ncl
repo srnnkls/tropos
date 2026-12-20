@@ -23,5 +23,6 @@ let loqui = import loqui in
 & {
   github-actions.workflow.jobs.gate.strategy.matrix.os = ["macos-latest"],
   github-actions.setup.bash = { name = "Install bash 5, which peer needs", run = "brew install bash" },
+  github-actions.setup.henia = { name = "Fetch the locked skill packages", run = "henia sync" },
 }
 & loqui.cli
