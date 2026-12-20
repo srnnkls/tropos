@@ -8,7 +8,7 @@ issue_type: Feature
 
 ## Goal
 
-Add a manual `handoff` skill that the live session runs to write a short artifact a fresh session in any harness resumes from, triggered from Emacs with one harness-neutral sentence. Design and decisions: [docs/handoff-study.md](../../../docs/handoff-study.md).
+Add a manual `handoff` skill that the live session runs to write a short artifact a fresh session in any harness resumes from, triggered from Emacs with one harness-neutral sentence. Design and decisions: `docs/handoff-study.md`.
 
 ## Non-Goals
 
