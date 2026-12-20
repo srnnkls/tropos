@@ -1,5 +1,5 @@
 [tools]
-"github:srnnkls/henia" = "0.1.1"
+"github:srnnkls/henia" = "0.1.3"
 hk = "2.14.0"
 pkl = "0.31.0"
 jactionlint = "2.7.1"
