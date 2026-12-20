@@ -95,6 +95,16 @@ hooks {
 local data = ###"""
 {
   "fast": {
+    "composition": {
+      "check": "scripts/composition --check",
+      "fix": "scripts/composition",
+      "glob": [
+        "skills/*/SKILL.md",
+        "scripts/composition",
+        "henia.toml",
+        "henia.lock"
+      ]
+    },
     "henia-lint": {
       "check": "henia lint",
       "glob": [
@@ -106,7 +116,17 @@ local data = ###"""
       ]
     }
   },
-  "fixers": {},
+  "fixers": {
+    "composition": {
+      "fix": "scripts/composition",
+      "glob": [
+        "skills/*/SKILL.md",
+        "scripts/composition",
+        "henia.toml",
+        "henia.lock"
+      ]
+    }
+  },
   "heavy": {
     "test": {
       "check": "mise run test",
