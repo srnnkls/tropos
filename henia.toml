@@ -129,3 +129,6 @@ layout = "flat"
 
 [slots."implement.approach"]
 provide = ["ponytail:ponytail"]
+
+[lint.config.relative-skill-link]
+severity = "error"
