@@ -32,6 +32,13 @@ reviewers:
     effort: high
     native: false
     peer: true
+  - id: peer-long-model-name-v4.1-flash-1214
+    harness: claude
+    model: stub-model-long
+    alias: long
+    effort: high
+    native: false
+    peer: true
 defaults:
   reviewers: [paneable]
 REG
@@ -43,6 +50,11 @@ mkdir -p "$tmp/bin"
 cat >"$tmp/bin/hc" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >>"$HC_CALLS"
+write_report() {  # SENT-TEXT
+  local outfile
+  outfile=$(printf '%s\n' "$1" | sed -n 's/.*complete report to \([^ ]*\) .*/\1/p')
+  [[ -n "$outfile" ]] && printf 'REPORT\n' >"$outfile"
+}
 case "$1" in
   get)
     case "$2" in
@@ -60,6 +72,7 @@ case "$1" in
       {"address":"t4","name":"a","state":"finished"},{"address":"t5","name":"b","state":"live"},
       {"address":"t6","name":"c","state":"live"},{"address":"t7","name":"d","state":"live"}]}' ;;
   run)
+    [[ "${HC_STUB_MODE:-ok}" == taken ]] && { printf '{"error":{"kind":"name_taken","message":"a live terminal is already named that"}}\n'; exit 1; }
     launcher=${!#}
     if [[ -n "${HC_LAUNCHER_DUMP:-}" ]]; then
       cat "$launcher" >>"$HC_LAUNCHER_DUMP"
@@ -68,6 +81,21 @@ case "$1" in
     fi
     printf '{"address":"t%s","agent":"launch.sh","state":"live","turn":0}\n' "$$" ;;
   wait)
+    waits=$(grep -c "^wait $2 " "$HC_CALLS")
+    sent=$(grep -c "^send $2 " "$HC_CALLS")
+    message='{"children":[],"ended":false,"from":"t9","reason":"message","status":%s,"terminal":"%s","turn":0}\n'
+    case "${HC_STUB_MODE:-ok}:$sent" in
+      booting:0) (( waits == 1 )) && { printf "$message" null "$2"; exit 0; } ;;
+      interrupted:1)
+        [[ -e "$HC_CALLS.$2" ]] || { : >"$HC_CALLS.$2"; printf "$message" '"working"' "$2"; exit 0; }
+        write_report "$(grep "^send $2 " "$HC_CALLS")"
+        printf '{"children":[],"ended":true,"reason":"status","status":"done","terminal":"%s","turn":1}\n' "$2"; exit 0 ;;
+      late:1)
+        write_report "$(grep "^send $2 " "$HC_CALLS")"
+        printf '{"children":[],"ended":true,"reason":"status","status":"done","terminal":"%s","turn":1}\n' "$2"; exit 0 ;;
+      slow:1) sleep 2; printf '{"children":[],"ended":false,"reason":"timeout","status":"working","terminal":"%s","turn":1}\n' "$2"; exit 0 ;;
+      unstarted:1) printf '{"children":[],"ended":false,"reason":"timeout","status":"idle","terminal":"%s","turn":0}\n' "$2"; exit 0 ;;
+    esac
     printf '{"children":[],"ended":true,"reason":"status","status":"idle","terminal":"%s","turn":0}\n' "$2" ;;
   send)
     text=${!#}
@@ -75,8 +103,14 @@ case "$1" in
       printf '{"started":true,"status":"idle","turn":0,"wait":{"children":[],"ended":true,"reason":"status","status":"idle","terminal":"%s","turn":1}}\n' "$2"
       exit 0
     fi
-    outfile=$(printf '%s\n' "$text" | sed -n 's/.*complete report to \([^ ]*\) .*/\1/p')
-    [[ -n "$outfile" ]] && printf 'REPORT\n' >"$outfile"
+    dropped='{"started":null,"status":null,"turn":0,"wait":{"children":[],"ended":%s,"reason":"%s","status":"%s","terminal":"%s","turn":0}}\n'
+    case "${HC_STUB_MODE:-ok}" in
+      booting) (( $(grep -c "^wait $2 " "$HC_CALLS") < 2 )) && { printf "$dropped" true status idle "$2"; exit 0; } ;;
+      interrupted) printf "$dropped" false message working "$2"; exit 0 ;;
+      late|unstarted) printf "$dropped" true status idle "$2"; exit 0 ;;
+      slow) sleep 2; printf "$dropped" false timeout working "$2"; exit 0 ;;
+    esac
+    write_report "$text"
     printf '{"started":true,"status":"idle","turn":0,"wait":{"children":[],"ended":true,"reason":"status","status":"done","terminal":"%s","turn":1}}\n' "$2" ;;
   read) printf 'TERMINAL TRANSCRIPT for %s\n' "$2" ;;
   kill|rm|label) printf '{}\n' ;;
@@ -138,7 +172,7 @@ calls="$tmp/calls.panes"
 (( $(grep -c '^run ' "$calls") == 2 ))
 check 'each peer gets its own terminal' $?
 
-grep '^run ' "$calls" | grep -F -- '--name paneable-panes ' \
+grep '^run ' "$calls" | grep -E -- '--name paneable-panes-[0-9a-f]{8} ' \
   | grep -F -- "--cwd $tmp " | grep -F -- '--label source=peer --label peer=paneable --label role=reviewer --label round=peer-subject-panes --label ws=edit -- ' \
   | grep -qF -- '--bg --no-notify'
 check "a peer terminal is a quiet background child labelled with the caller's ws, its round and id" $?
@@ -173,6 +207,9 @@ grep '^send ' "$calls" | grep -q -- '--wait --timeout 30 ' \
   && grep '^send ' "$calls" \
   | grep -qF 'complete report to '"$tmp"'/.tropos/peer/subject/'"$run_id"'/panes/paneable.yaml'
 check 'the terminal agent is told where to write its report, bounded by the cap' $?
+
+grep '^send ' "$calls" | grep -qE 'stopped at [0-2][0-9]:[0-5][0-9], 30 seconds from now'
+check 'the terminal agent is told when its time runs out' $?
 
 [[ "$(grep -E '^kill t[0-9]+$' "$calls" | cut -d' ' -f2 | sort -u)" \
    == "$(grep -E '^rm t[0-9]+$' "$calls" | cut -d' ' -f2 | sort -u)" ]] \
@@ -233,6 +270,42 @@ check "a failed peer's transcript outlives its terminal as a file" $?
 
 [[ ! -e "$tmp/.tropos/peer/subject/$run_id/panes/paneable.terminal.log" ]]
 check 'a peer that reported leaves no terminal log behind' $?
+
+# --- a message to the caller ends `hc wait` without the peer having settled --------------
+for mode in booting interrupted late; do
+  manifest=$(fanout "$mode" HC_STUB_MODE="$mode")
+  (( $(grep -c "$(printf '\tok\t')" <<< "$manifest") == 2 ))
+  case "$mode" in
+    booting) check 'a message during startup does not send the assignment to a booting peer' $? ;;
+    interrupted) check 'a message during the round does not end a working peer' $? ;;
+    late) check 'a peer whose turn has not begun is waited for' $? ;;
+  esac
+done
+
+started=$SECONDS
+fanout unstarted HC_STUB_MODE=unstarted >/dev/null
+(( SECONDS - started < 25 )) && grep -qF 'never started on its assignment' "$tmp/err.unstarted"
+check 'a peer that never starts fails before the cap and says so' $?
+
+dir=$("$PEER" path subject slow --run "$run_id" -C "$tmp")
+HC_CALLS="$tmp/calls.slow" env "${hc_env[@]}" HC_STUB_MODE=slow PEER_REGISTRY="$tmp/registry.yaml" PATH="$tmp/bin:$PATH" \
+  "$PEER" -d "$dir" -C "$tmp" --peers paneable --cap 2 'ping' >/dev/null 2>"$tmp/err.slow"
+grep -qF 'still working at the 2s cap' "$tmp/err.slow" && ! sed -n '/^send /,$p' "$tmp/calls.slow" | grep -q '^wait '
+check 'the cap is spent once, and a peer that reaches it is reported as out of time' $?
+
+# --- terminal names are unique per report, and a refused start is no credential fault ----
+for stage in review-general review-abstractions; do
+  dir=$("$PEER" path subject "$stage" --run "$run_id" -C "$tmp")
+  HC_CALLS="$tmp/calls.long" env "${hc_env[@]}" PEER_REGISTRY="$tmp/registry.yaml" PATH="$tmp/bin:$PATH" \
+    "$PEER" -d "$dir" -C "$tmp" --peers long --cap 30 'ping' >/dev/null 2>&1
+done
+names=$(sed -n 's/^run .*--name \([^ ]*\) .*/\1/p' "$tmp/calls.long")
+[[ $(sort -u <<< "$names" | wc -l) -eq 2 ]] && ! grep -qvE '^[a-z0-9_-]{1,32}$' <<< "$names"
+check 'two stages of a long peer id get two terminal names hc accepts' $?
+
+manifest=$(fanout taken HC_STUB_MODE=taken)
+grep -qF "$(printf 'paneable\terror\t')" <<< "$manifest" && ! grep -qF "$(printf '\tauth\t')" <<< "$manifest"
+check 'a terminal hc refuses to start is an error row, not auth' $?
 
 # --- opt-out and absence both fall back to headless dispatch ----------------------------
 manifest=$(fanout optout PEER_DISPATCH=cli HEADLESS_MARKER="$marks/headless.optout")

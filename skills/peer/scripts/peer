@@ -276,10 +276,22 @@ _peer_hc_round_label() {  # OUTDIR (.tropos/peer/<subject>/<run>/<stage>)
   printf 'peer-%s-%s\n' "$subject" "$stage"
 }
 
-_peer_hc_name() {  # PEER-ID STAGE -> 1-32 of a-z 0-9 - _
-  local name
-  name=$(printf '%s-%s' "$1" "$2" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9_-' '-')
-  printf '%s\n' "${name:0:32}"
+_peer_hc_name() {  # PEER-ID REPORT-PATH -> 1-32 of a-z 0-9 - _, unique per report
+  local stage=${2%/*} name sum
+  name=$(printf '%s-%s' "$1" "${stage##*/}" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9_-' '-')
+  sum=$(printf '%s' "$2" | cksum)
+  printf '%s-%08x\n' "${name:0:23}" "${sum%% *}"
+}
+
+# A message to the caller ends `hc wait` too, and says nothing about the peer.
+_peer_hc_wait() {  # TERMINAL SECONDS -> the JSON of the wait that the peer or the clock ended
+  local deadline=$(( SECONDS + $2 )) json
+  while :; do
+    json=$(hc wait "$1" --json --timeout "$(( deadline > SECONDS ? deadline - SECONDS : 1 ))" 2>&1)
+    [[ "$(_peer_json_field reason <<< "$json" 2>/dev/null)" == message ]] && (( SECONDS < deadline )) || break
+    sleep 1
+  done
+  printf '%s\n' "$json"
 }
 
 _peer_hc_label() {  # TERMINAL K=V... (display-only)
@@ -310,7 +322,7 @@ _peer_hc_fail() {  # TERMINAL LOG-PATH REPORT-LABEL MESSAGE
 
 _peer_hc_dispatch() {
   local base=${peer_id:-$harness} stage_dir=${outfile%/*}
-  local prompt_path run_dir profile launcher json term status rc deadline grace log
+  local prompt_path run_dir profile launcher json term status rc deadline grace log turn stop
   local -a wrap=() cmd=() labels=()
 
   if [[ -n "$prompt_file" ]]; then
@@ -329,7 +341,7 @@ _peer_hc_dispatch() {
   if (( ${#sandbox_wrap[@]} )) || [[ "$harness" == codex && "$execution_role" == reviewer ]]; then
     command -v sandbox-exec >/dev/null 2>&1 || {
       printf '%s\n' "peer: sandbox-exec not found - a terminal reviewer has nothing holding it read-only" >&2
-      rm -rf "$run_dir"; return 3
+      rm -rf "$run_dir"; return 1
     }
     profile="$run_dir/readonly.sb"
     { _peer_readonly_profile "$workdir"
@@ -366,14 +378,14 @@ _peer_hc_dispatch() {
 
   labels=( --label source=peer --label "peer=$base" --label "role=$execution_role" --label "round=$hc_round" )
   [[ -n "$hc_ws" ]] && labels+=( --label "ws=$hc_ws" )
-  if ! json=$(hc run --bg --no-notify --json --name "$(_peer_hc_name "$base" "${stage_dir##*/}")" \
+  if ! json=$(hc run --bg --no-notify --json --name "$(_peer_hc_name "$base" "$outfile")" \
                 --cwd "$workdir" "${labels[@]}" -- "$launcher" 2>&1) \
      || ! term=$(_peer_json_field address <<< "$json"); then
     printf '%s\n' "peer: hc could not start $harness - $json" >&2
-    rm -rf "$run_dir"; return 3
+    rm -rf "$run_dir"; return 1
   fi
 
-  json=$(hc wait "$term" --json --timeout 60 2>&1)
+  json=$(_peer_hc_wait "$term" 60)
   if [[ "$(_peer_json_field status <<< "$json")" == blocked ]]; then
     rm -rf "$run_dir"
     _peer_hc_fail "$term" "$log" blocked \
@@ -386,8 +398,10 @@ _peer_hc_dispatch() {
     return
   fi
 
+  deadline=$(( SECONDS + cap ))
+  printf -v stop '%(%H:%M)T' "$(( $(date +%s) + cap ))"
   json=$(hc send "$term" --json --wait --timeout "$cap" \
-    "Read $prompt_path in full and carry out exactly the assignment it contains. Write your complete report to $outfile - create that file, and do not paste the report into this terminal. When the file is written, reply with only: PEER-REPORT-WRITTEN $base." 2>&1)
+    "Read $prompt_path in full and carry out exactly the assignment it contains. Write your complete report to $outfile - create that file, and do not paste the report into this terminal. You are stopped at $stop, $cap seconds from now: check \`date\` as you work, and write the report before then with what you have established so far. When the file is written, reply with only: PEER-REPORT-WRITTEN $base." 2>&1)
   rc=$?
   rm -rf "$run_dir"
 
@@ -403,16 +417,27 @@ _peer_hc_dispatch() {
   fi
 
   status=$(_peer_json_field wait.status <<< "$json")
-  [[ "$(_peer_json_field wait.ended <<< "$json")" == true ]] || status=working
+  turn=$(_peer_json_field turn <<< "$json")
+  if [[ ! -s "$outfile" && "$status" != working && "$(_peer_json_field wait.turn <<< "$json")" == "$turn" ]]; then
+    grace=$(( deadline - SECONDS ))
+    json=$(_peer_hc_wait "$term" "$(( grace < 60 ? grace : 60 ))")
+    status=$(_peer_json_field status <<< "$json")
+    if [[ "$status" == idle && "$(_peer_json_field turn <<< "$json")" == "$turn" ]]; then
+      _peer_hc_fail "$term" "$log" missing "peer: $harness in $term never started on its assignment"
+      return
+    fi
+    [[ "$(_peer_json_field ended <<< "$json")" == true ]] || status=working
+  elif [[ "$(_peer_json_field wait.ended <<< "$json")" != true ]]; then
+    status=working
+  fi
   # A settled status can slightly precede the report write: grace, never the rest of the cap.
-  deadline=$(( SECONDS + cap ))
   while [[ ! -s "$outfile" ]] && (( SECONDS < deadline )); do
     case "$status" in
       blocked)
         printf '%s\n' "peer: $harness in $term stopped at an approval or question dialog" >&2
         break ;;
       working)
-        json=$(hc wait "$term" --json --timeout "$(( deadline - SECONDS ))" 2>/dev/null) || break
+        json=$(_peer_hc_wait "$term" "$(( deadline - SECONDS ))")
         [[ "$(_peer_json_field ended <<< "$json")" == true ]] || break
         status=$(_peer_json_field status <<< "$json") ;;
       *)
@@ -426,6 +451,10 @@ _peer_hc_dispatch() {
     _peer_hc_label "$term" report=written
     _peer_hc_close "$term" "$log" 1
     return 0
+  fi
+  if [[ "$status" == working ]] && (( SECONDS >= deadline )); then
+    _peer_hc_fail "$term" "$log" missing "peer: $harness in $term was still working at the ${cap}s cap"
+    return
   fi
   _peer_hc_fail "$term" "$log" missing "peer: $harness in $term produced no report at $outfile"
 }
@@ -688,7 +717,7 @@ if [[ "$cmd" != codex && "$cmd" != omp && "$cmd" != claude ]]; then
     exit 0
   fi
   [[ "$cmd" == run ]] && shift
-  outdir=""; peers=""; agent=""; workdir="$PWD"; prompt_file=""; effort=""; idle=120; idle_set=0; cap=600; PEER_DISPATCH_FLAG=""
+  outdir=""; peers=""; agent=""; workdir="$PWD"; prompt_file=""; effort=""; idle=120; idle_set=0; cap=1200; PEER_DISPATCH_FLAG=""
   while (( $# )); do
     case "$1" in
       -d|--out-dir)  outdir="$2"; shift 2 ;;
@@ -799,7 +828,7 @@ fi
 
 # --- single harness: codex|omp|claude (also the unit fan-out dispatches to) ------------
 harness="$cmd"; shift
-effort=high; model=""; outfile=""; agent=""; workdir="$PWD"; prompt_file=""; idle=120; idle_set=0; cap=600; provider=""; peer_id=""; hc_round=""; hc_ws=""
+effort=high; model=""; outfile=""; agent=""; workdir="$PWD"; prompt_file=""; idle=120; idle_set=0; cap=1200; provider=""; peer_id=""; hc_round=""; hc_ws=""
 while (( $# )); do
   case "$1" in
     -o|--out)   outfile="$2"; shift 2 ;;

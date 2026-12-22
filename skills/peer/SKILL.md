@@ -81,8 +81,8 @@ The caller owns the report schema. Read every `ok` file; others are empty. Exit 
 
 Surface precedence: `--dispatch`, `PEER_DISPATCH`, registry `defaults.dispatch`, `hc`. `cli` runs headless. `hc` runs each peer visibly in its own hc terminal when the caller runs in a live one (`hc get "$HC_TERMINAL_ID"`), else headless; an inherited `HC_TERMINAL_ID` does not decide. `peer hc` reports the current surface and the caller's `ws`. Manifest, statuses, exits match headless.
 
-- A peer terminal is a child of the caller's (`hc run --bg --no-notify`), named `<peer-id>-<stage>`, labelled `source=peer`, `peer`, `role`, `round=peer-<subject>-<stage>` and the caller's `ws`.
-- Terminal agents read the prompt file and write `{peer-id}.yaml`; positional prompts are materialized beside it.
+- A peer terminal is a child of the caller's (`hc run --bg --no-notify`), named `<peer-id>-<stage>`, cut to fit, with a hash of its report path, labelled `source=peer`, `peer`, `role`, `round=peer-<subject>-<stage>` and the caller's `ws`.
+- Terminal agents read the prompt file, are told when the cap stops them, and write `{peer-id}.yaml`; positional prompts are materialized beside it.
 - Reviewer terminals: read-only except the stage directory.
 - Peer reports approval or question dialogs, never answers them.
 - A peer without a report leaves `{peer-id}.terminal.log`; read it. Each peer's terminal is killed and removed after its round unless `PEER_HC_KEEP=1`.
