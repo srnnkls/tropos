@@ -27,7 +27,7 @@ henia:
 
 ## Full Guidelines
 
-`henia show 'loqui.languages.bash.reference.commands'`
+`henia show loqui/guides/bash/README.md`
 
 :::related
 - `code` — language style through `code.style` providers, bash included

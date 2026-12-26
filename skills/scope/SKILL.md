@@ -262,9 +262,9 @@ A scope that creates or changes code opens `tasks.yaml` with these foundation ta
 
 | Order | Task | Done when | Canonical source |
 |---|---|---|---|
-| 1 | Functional domain model (Wlaschin, *Domain Modeling Made Functional*): domain values, states, and workflow signatures as types; every body a stub, no behavior or I/O | The language's strictest checker passes; every domain rule maps to the type that encodes it or is named as a runtime check; no placeholder types remain | `henia show 'loqui#model-the-domain-in-types'`, `henia show 'loqui#parse-at-boundaries'` |
+| 1 | Functional domain model (Wlaschin, *Domain Modeling Made Functional*): domain values, states, and workflow signatures as types; every body a stub, no behavior or I/O | The language's strictest checker passes; every domain rule maps to the type that encodes it or is named as a runtime check; no placeholder types remain | rules 1 to 3 of `henia show loqui --head` and their sections in the language's guide |
 | 2 | Modern language guidelines applied to the touched code | Code follows the guide's idioms and edition | `loqui` guide for the language |
-| 3 | Strict, pedantic lint setup | A checked-in config at the strictest level the guide defines, exceptions named per rule with a reason; one command runs format check, lint, and type check with warnings as errors and passes | `quality` resource of the `loqui` language guide |
+| 3 | Strict, pedantic lint setup | A checked-in config at the strictest level the guide defines, exceptions named per rule with a reason; one command runs format check, lint, and type check with warnings as errors and passes | the package's page under `loqui/gens/` and the Lints section of the language's guide |
 
 A scope that creates a repository runs task 3 through the language's bootstrap provider instead, which deploys the managed lint configuration and gate:
 
