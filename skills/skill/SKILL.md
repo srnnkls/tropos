@@ -17,7 +17,15 @@ henia:
 
 ## Writing
 
-Skills are read by agents only. Keep a line only if removing it changes what the agent does: instructions, contracts, schemas, pointers. No rationale, narration, unused examples, emphasis, or decoration. Tell the agent what to do; negate only a named pattern that has no single alternative. Verify cuts against a real task (Step 5).
+Skills and guides are read by agents only. Keep a line if an agent without it does something else, or if a rare breach is costly and no check sees it. No narration, recap, link list, emphasis, or decoration.
+
+- One rule per line, stated once: an imperative naming what to write or run. A reason only where it decides a case.
+- Tell the agent what to do; negate only a named pattern that has no single alternative.
+- Where a rule may not fit, let the agent decide, stay close to it, and report; have it ask only what is the user's to decide.
+- Work most tasks skip gets its own page; the main page says when to read it.
+- Code only to copy, passing the checks it is written for.
+- Sources go on their own page, a row per rule.
+- Verify cuts against a real task, run with and without the text (Step 5).
 
 ## Workflow
 
