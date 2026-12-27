@@ -10,17 +10,17 @@ let loqui = import loqui in
 & loqui.common
 & {
   license.terms = 'MitOrApache2 { holder = "Sören Nikolaus", year = "2026" },
-  hk.layers.tropos = {
-    fast.henia-lint = {
+  hk.hooks = {
+    pre-commit.steps.henia-lint = {
       glob = ["skills/**", "agents/**", "instructions/**", "henia.toml", "henia.lock"],
       check = "henia lint",
     },
-    fast.composition = {
+    pre-commit.steps.composition = {
       glob = ["skills/*/SKILL.md", "scripts/composition", "henia.toml", "henia.lock"],
       check = "scripts/composition --check",
       fix = "scripts/composition",
     },
-    heavy.test = { check = "mise run test", exclusive = true },
+    check.steps.test = { check = "mise run test", exclusive = true },
   },
 }
 & loqui.ci
