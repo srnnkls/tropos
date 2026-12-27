@@ -326,7 +326,7 @@ $draft_content
       hits=( .tropos/issue/*(ND) .tropos/peer/issue-*(ND) )
       (( ${#hits} )) || { print -u2 -- "issue: nothing to purge"; return 0 }
     fi
-    trash -- "${hits[@]}" || { _die "trash failed"; return 3 }
+    trash "${hits[@]}" || { _die "trash failed"; return 3 }
     print -r -- "purged ${#hits} entr$( (( ${#hits} == 1 )) && print -n y || print -n ies ) from .tropos/issue/ and .tropos/peer/" ;;
 
   *) _usage "unknown subcommand '$cmd' (try: issue help)"; return 2 ;;
