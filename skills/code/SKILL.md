@@ -74,9 +74,9 @@ No operation is inferred from an ordinary task outside explicit skill invocation
 Before writing source in a language:
 
 1. Apply its `code.style.<language>` providers and, inside a scope, the scope's Conventions and Invariants.
-2. Without a `code.style.<language>` provider, apply the loqui guide of the most similar language (listed by `henia show loqui --head`), translated into the target language's idioms, and name the guide used. The loqui principles (`henia show 'loqui#principles'`) hold for every language.
+2. Without a `code.style.<language>` provider, apply the loqui guide of the most similar language (listed by `henia show loqui --head`), translated into the target language's idioms, and name the guide used. The four rules in that head hold for every language.
 3. Mirror the nearest existing code for what the guides leave open.
-4. When guides, existing code, and the task conflict or leave a style or architecture choice open, ask the user before writing; a delegated tester or implementer returns `gap` or `blocked` naming the open choice instead.
+4. When guides, existing code, and the task conflict or leave a style or architecture choice open, decide by the four rules, take the choice that is easiest to change later, and name it in the report. Ask the user, or return `gap` or `blocked` as a delegated tester or implementer, only where the choice changes what the task delivers.
 
 ## Test Context
 
