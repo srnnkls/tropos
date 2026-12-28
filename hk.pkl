@@ -39,14 +39,256 @@ local data = ###"""
         "check": "gens sync --check",
         "fix": "gens sync"
       },
+      "henia": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/debate/**/*.md' ':(glob)README.md' ':(glob)docs/**/*.md' ':(glob)skills/dispatch/**/*.md' ':(glob)skills/validate/**/*.md' ':(glob)skills/implement/**/*.md' ':(glob)skills/continue/**/*.md' ':(glob)skills/loop/**/*.md' ':(glob)skills/code/**/*.md' ':(glob)skills/test/**/*.md' ':(glob)skills/strict-tdd/**/*.md' ':(glob)skills/scrut/**/*.md' ':(glob)skills/review/**/*.md' ':(glob)skills/peer/**/*.md' ':(glob)skills/git/**/*.md' ':(glob)skills/implement/reference/subagent-workflow.md' ':(glob)agents/implementer.md' ':(glob)skills/implement/reference/report.md' ':(glob)skills/test/SKILL.md' ':(glob)skills/code/SKILL.md' ':(glob)skills/pr/**/*.md' ':(glob)skills/tfcp/**/*.md' ':(glob)skills/tfcprr/**/*.md' ':(glob)skills/issue/**/*.md' ':(glob)agents/reviewer.md' ':(glob)skills/test/reference/failure-modes.md' ':(glob)skills/rsb/**/*.md' ':(glob)skills/adversarial/**/*.md' ':(glob)skills/scope/**/*.md' ':(glob)skills/clarify/**/*.md' ':(glob)skills/implement/SKILL.md' ':(glob)skills/implement/reference/parallel-detection.md' ':(glob)skills/bash/**/*.md' ':(glob)skills/doc/**/*.md' ':(glob)skills/skill/**/*.md' ':(glob).henia/skills/**/*.md' ':(glob)skills/sweep/**/*.md' ':(glob)skills/memex/**/*.md' ':(glob)skills/herdr/**/*.md' ':(glob)agents/tester.md' | xargs -0 -r henia lint --strict --disable unused-component",
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/debate/**/*.md",
+          "README.md",
+          "docs/**/*.md",
+          "skills/dispatch/**/*.md",
+          "skills/validate/**/*.md",
+          "skills/implement/**/*.md",
+          "skills/continue/**/*.md",
+          "skills/loop/**/*.md",
+          "skills/code/**/*.md",
+          "skills/test/**/*.md",
+          "skills/strict-tdd/**/*.md",
+          "skills/scrut/**/*.md",
+          "skills/review/**/*.md",
+          "skills/peer/**/*.md",
+          "skills/git/**/*.md",
+          "skills/implement/reference/subagent-workflow.md",
+          "agents/implementer.md",
+          "skills/implement/reference/report.md",
+          "skills/test/SKILL.md",
+          "skills/code/SKILL.md",
+          "skills/pr/**/*.md",
+          "skills/tfcp/**/*.md",
+          "skills/tfcprr/**/*.md",
+          "skills/issue/**/*.md",
+          "agents/reviewer.md",
+          "skills/test/reference/failure-modes.md",
+          "skills/rsb/**/*.md",
+          "skills/adversarial/**/*.md",
+          "skills/scope/**/*.md",
+          "skills/clarify/**/*.md",
+          "skills/implement/SKILL.md",
+          "skills/implement/reference/parallel-detection.md",
+          "skills/bash/**/*.md",
+          "skills/doc/**/*.md",
+          "skills/skill/**/*.md",
+          ".henia/skills/**/*.md",
+          "skills/sweep/**/*.md",
+          "skills/memex/**/*.md",
+          "skills/herdr/**/*.md",
+          "agents/tester.md",
+          "henia.toml"
+        ]
+      },
       "henia-lint": {
-        "check": "henia lint",
+        "check": "henia lint --strict",
         "glob": [
           "skills/**",
           "agents/**",
           "instructions/**",
           "henia.toml",
           "henia.lock"
+        ]
+      },
+      "satz-debate": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/debate/**/*.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/debate/**/*.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
+        ]
+      },
+      "satz-docs": {
+        "check": "git ls-files -z -- ':(glob)README.md' ':(glob)docs/**/*.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict --disable over-budget",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "README.md",
+          "docs/**/*.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
+        ]
+      },
+      "satz-implement": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/dispatch/**/*.md' ':(glob)skills/validate/**/*.md' ':(glob)skills/implement/**/*.md' ':(glob)skills/continue/**/*.md' ':(glob)skills/loop/**/*.md' ':(glob)skills/code/**/*.md' ':(glob)skills/test/**/*.md' ':(glob)skills/strict-tdd/**/*.md' ':(glob)skills/scrut/**/*.md' ':(glob)skills/review/**/*.md' ':(glob)skills/peer/**/*.md' ':(glob)skills/git/**/*.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/dispatch/**/*.md",
+          "skills/validate/**/*.md",
+          "skills/implement/**/*.md",
+          "skills/continue/**/*.md",
+          "skills/loop/**/*.md",
+          "skills/code/**/*.md",
+          "skills/test/**/*.md",
+          "skills/strict-tdd/**/*.md",
+          "skills/scrut/**/*.md",
+          "skills/review/**/*.md",
+          "skills/peer/**/*.md",
+          "skills/git/**/*.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
+        ]
+      },
+      "satz-implementer": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/implement/reference/subagent-workflow.md' ':(glob)agents/implementer.md' ':(glob)skills/implement/reference/report.md' ':(glob)skills/test/SKILL.md' ':(glob)skills/code/SKILL.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/implement/reference/subagent-workflow.md",
+          "agents/implementer.md",
+          "skills/implement/reference/report.md",
+          "skills/test/SKILL.md",
+          "skills/code/SKILL.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
+        ]
+      },
+      "satz-pr": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/pr/**/*.md' ':(glob)skills/tfcp/**/*.md' ':(glob)skills/tfcprr/**/*.md' ':(glob)skills/issue/**/*.md' ':(glob)skills/code/**/*.md' ':(glob)skills/review/**/*.md' ':(glob)skills/peer/**/*.md' ':(glob)skills/git/**/*.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/pr/**/*.md",
+          "skills/tfcp/**/*.md",
+          "skills/tfcprr/**/*.md",
+          "skills/issue/**/*.md",
+          "skills/code/**/*.md",
+          "skills/review/**/*.md",
+          "skills/peer/**/*.md",
+          "skills/git/**/*.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
+        ]
+      },
+      "satz-reviewer": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/review/**/*.md' ':(glob)skills/code/**/*.md' ':(glob)skills/implement/reference/subagent-workflow.md' ':(glob)agents/reviewer.md' ':(glob)skills/test/reference/failure-modes.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/review/**/*.md",
+          "skills/code/**/*.md",
+          "skills/implement/reference/subagent-workflow.md",
+          "agents/reviewer.md",
+          "skills/test/reference/failure-modes.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
+        ]
+      },
+      "satz-rsb": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/rsb/**/*.md' ':(glob)skills/adversarial/**/*.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/rsb/**/*.md",
+          "skills/adversarial/**/*.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
+        ]
+      },
+      "satz-rules": {
+        "check": "satz lint test",
+        "glob": [
+          ".satz/lint/**/*.md",
+          "satz.toml"
+        ]
+      },
+      "satz-scope": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/scope/**/*.md' ':(glob)skills/clarify/**/*.md' ':(glob)skills/issue/**/*.md' ':(glob)skills/review/**/*.md' ':(glob)skills/peer/**/*.md' ':(glob)skills/git/**/*.md' ':(glob)skills/implement/reference/subagent-workflow.md' ':(glob)skills/implement/SKILL.md' ':(glob)skills/implement/reference/parallel-detection.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/scope/**/*.md",
+          "skills/clarify/**/*.md",
+          "skills/issue/**/*.md",
+          "skills/review/**/*.md",
+          "skills/peer/**/*.md",
+          "skills/git/**/*.md",
+          "skills/implement/reference/subagent-workflow.md",
+          "skills/implement/SKILL.md",
+          "skills/implement/reference/parallel-detection.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
+        ]
+      },
+      "satz-shell": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/bash/**/*.md' ':(glob)skills/doc/**/*.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/bash/**/*.md",
+          "skills/doc/**/*.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
+        ]
+      },
+      "satz-skill": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/skill/**/*.md' ':(glob).henia/skills/**/*.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/skill/**/*.md",
+          ".henia/skills/**/*.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
+        ]
+      },
+      "satz-sweep": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/sweep/**/*.md' ':(glob)skills/memex/**/*.md' ':(glob)skills/herdr/**/*.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/sweep/**/*.md",
+          "skills/memex/**/*.md",
+          "skills/herdr/**/*.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
+        ]
+      },
+      "satz-tester": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/test/**/*.md' ':(glob)skills/strict-tdd/**/*.md' ':(glob)skills/scrut/**/*.md' ':(glob)skills/implement/reference/subagent-workflow.md' ':(glob)agents/tester.md' ':(glob)skills/code/SKILL.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/test/**/*.md",
+          "skills/strict-tdd/**/*.md",
+          "skills/scrut/**/*.md",
+          "skills/implement/reference/subagent-workflow.md",
+          "agents/tester.md",
+          "skills/code/SKILL.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
         ]
       },
       "test": {
@@ -144,14 +386,256 @@ local data = ###"""
         "check": "gens sync --check",
         "fix": "gens sync"
       },
+      "henia": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/debate/**/*.md' ':(glob)README.md' ':(glob)docs/**/*.md' ':(glob)skills/dispatch/**/*.md' ':(glob)skills/validate/**/*.md' ':(glob)skills/implement/**/*.md' ':(glob)skills/continue/**/*.md' ':(glob)skills/loop/**/*.md' ':(glob)skills/code/**/*.md' ':(glob)skills/test/**/*.md' ':(glob)skills/strict-tdd/**/*.md' ':(glob)skills/scrut/**/*.md' ':(glob)skills/review/**/*.md' ':(glob)skills/peer/**/*.md' ':(glob)skills/git/**/*.md' ':(glob)skills/implement/reference/subagent-workflow.md' ':(glob)agents/implementer.md' ':(glob)skills/implement/reference/report.md' ':(glob)skills/test/SKILL.md' ':(glob)skills/code/SKILL.md' ':(glob)skills/pr/**/*.md' ':(glob)skills/tfcp/**/*.md' ':(glob)skills/tfcprr/**/*.md' ':(glob)skills/issue/**/*.md' ':(glob)agents/reviewer.md' ':(glob)skills/test/reference/failure-modes.md' ':(glob)skills/rsb/**/*.md' ':(glob)skills/adversarial/**/*.md' ':(glob)skills/scope/**/*.md' ':(glob)skills/clarify/**/*.md' ':(glob)skills/implement/SKILL.md' ':(glob)skills/implement/reference/parallel-detection.md' ':(glob)skills/bash/**/*.md' ':(glob)skills/doc/**/*.md' ':(glob)skills/skill/**/*.md' ':(glob).henia/skills/**/*.md' ':(glob)skills/sweep/**/*.md' ':(glob)skills/memex/**/*.md' ':(glob)skills/herdr/**/*.md' ':(glob)agents/tester.md' | xargs -0 -r henia lint --strict --disable unused-component",
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/debate/**/*.md",
+          "README.md",
+          "docs/**/*.md",
+          "skills/dispatch/**/*.md",
+          "skills/validate/**/*.md",
+          "skills/implement/**/*.md",
+          "skills/continue/**/*.md",
+          "skills/loop/**/*.md",
+          "skills/code/**/*.md",
+          "skills/test/**/*.md",
+          "skills/strict-tdd/**/*.md",
+          "skills/scrut/**/*.md",
+          "skills/review/**/*.md",
+          "skills/peer/**/*.md",
+          "skills/git/**/*.md",
+          "skills/implement/reference/subagent-workflow.md",
+          "agents/implementer.md",
+          "skills/implement/reference/report.md",
+          "skills/test/SKILL.md",
+          "skills/code/SKILL.md",
+          "skills/pr/**/*.md",
+          "skills/tfcp/**/*.md",
+          "skills/tfcprr/**/*.md",
+          "skills/issue/**/*.md",
+          "agents/reviewer.md",
+          "skills/test/reference/failure-modes.md",
+          "skills/rsb/**/*.md",
+          "skills/adversarial/**/*.md",
+          "skills/scope/**/*.md",
+          "skills/clarify/**/*.md",
+          "skills/implement/SKILL.md",
+          "skills/implement/reference/parallel-detection.md",
+          "skills/bash/**/*.md",
+          "skills/doc/**/*.md",
+          "skills/skill/**/*.md",
+          ".henia/skills/**/*.md",
+          "skills/sweep/**/*.md",
+          "skills/memex/**/*.md",
+          "skills/herdr/**/*.md",
+          "agents/tester.md",
+          "henia.toml"
+        ]
+      },
       "henia-lint": {
-        "check": "henia lint",
+        "check": "henia lint --strict",
         "glob": [
           "skills/**",
           "agents/**",
           "instructions/**",
           "henia.toml",
           "henia.lock"
+        ]
+      },
+      "satz-debate": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/debate/**/*.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/debate/**/*.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
+        ]
+      },
+      "satz-docs": {
+        "check": "git ls-files -z -- ':(glob)README.md' ':(glob)docs/**/*.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict --disable over-budget",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "README.md",
+          "docs/**/*.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
+        ]
+      },
+      "satz-implement": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/dispatch/**/*.md' ':(glob)skills/validate/**/*.md' ':(glob)skills/implement/**/*.md' ':(glob)skills/continue/**/*.md' ':(glob)skills/loop/**/*.md' ':(glob)skills/code/**/*.md' ':(glob)skills/test/**/*.md' ':(glob)skills/strict-tdd/**/*.md' ':(glob)skills/scrut/**/*.md' ':(glob)skills/review/**/*.md' ':(glob)skills/peer/**/*.md' ':(glob)skills/git/**/*.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/dispatch/**/*.md",
+          "skills/validate/**/*.md",
+          "skills/implement/**/*.md",
+          "skills/continue/**/*.md",
+          "skills/loop/**/*.md",
+          "skills/code/**/*.md",
+          "skills/test/**/*.md",
+          "skills/strict-tdd/**/*.md",
+          "skills/scrut/**/*.md",
+          "skills/review/**/*.md",
+          "skills/peer/**/*.md",
+          "skills/git/**/*.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
+        ]
+      },
+      "satz-implementer": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/implement/reference/subagent-workflow.md' ':(glob)agents/implementer.md' ':(glob)skills/implement/reference/report.md' ':(glob)skills/test/SKILL.md' ':(glob)skills/code/SKILL.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/implement/reference/subagent-workflow.md",
+          "agents/implementer.md",
+          "skills/implement/reference/report.md",
+          "skills/test/SKILL.md",
+          "skills/code/SKILL.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
+        ]
+      },
+      "satz-pr": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/pr/**/*.md' ':(glob)skills/tfcp/**/*.md' ':(glob)skills/tfcprr/**/*.md' ':(glob)skills/issue/**/*.md' ':(glob)skills/code/**/*.md' ':(glob)skills/review/**/*.md' ':(glob)skills/peer/**/*.md' ':(glob)skills/git/**/*.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/pr/**/*.md",
+          "skills/tfcp/**/*.md",
+          "skills/tfcprr/**/*.md",
+          "skills/issue/**/*.md",
+          "skills/code/**/*.md",
+          "skills/review/**/*.md",
+          "skills/peer/**/*.md",
+          "skills/git/**/*.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
+        ]
+      },
+      "satz-reviewer": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/review/**/*.md' ':(glob)skills/code/**/*.md' ':(glob)skills/implement/reference/subagent-workflow.md' ':(glob)agents/reviewer.md' ':(glob)skills/test/reference/failure-modes.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/review/**/*.md",
+          "skills/code/**/*.md",
+          "skills/implement/reference/subagent-workflow.md",
+          "agents/reviewer.md",
+          "skills/test/reference/failure-modes.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
+        ]
+      },
+      "satz-rsb": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/rsb/**/*.md' ':(glob)skills/adversarial/**/*.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/rsb/**/*.md",
+          "skills/adversarial/**/*.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
+        ]
+      },
+      "satz-rules": {
+        "check": "satz lint test",
+        "glob": [
+          ".satz/lint/**/*.md",
+          "satz.toml"
+        ]
+      },
+      "satz-scope": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/scope/**/*.md' ':(glob)skills/clarify/**/*.md' ':(glob)skills/issue/**/*.md' ':(glob)skills/review/**/*.md' ':(glob)skills/peer/**/*.md' ':(glob)skills/git/**/*.md' ':(glob)skills/implement/reference/subagent-workflow.md' ':(glob)skills/implement/SKILL.md' ':(glob)skills/implement/reference/parallel-detection.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/scope/**/*.md",
+          "skills/clarify/**/*.md",
+          "skills/issue/**/*.md",
+          "skills/review/**/*.md",
+          "skills/peer/**/*.md",
+          "skills/git/**/*.md",
+          "skills/implement/reference/subagent-workflow.md",
+          "skills/implement/SKILL.md",
+          "skills/implement/reference/parallel-detection.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
+        ]
+      },
+      "satz-shell": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/bash/**/*.md' ':(glob)skills/doc/**/*.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/bash/**/*.md",
+          "skills/doc/**/*.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
+        ]
+      },
+      "satz-skill": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/skill/**/*.md' ':(glob).henia/skills/**/*.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/skill/**/*.md",
+          ".henia/skills/**/*.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
+        ]
+      },
+      "satz-sweep": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/sweep/**/*.md' ':(glob)skills/memex/**/*.md' ':(glob)skills/herdr/**/*.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/sweep/**/*.md",
+          "skills/memex/**/*.md",
+          "skills/herdr/**/*.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
+        ]
+      },
+      "satz-tester": {
+        "check": "git ls-files -z -- ':(glob)instructions/AGENTS.md' ':(glob)skills/test/**/*.md' ':(glob)skills/strict-tdd/**/*.md' ':(glob)skills/scrut/**/*.md' ':(glob)skills/implement/reference/subagent-workflow.md' ':(glob)agents/tester.md' ':(glob)skills/code/SKILL.md' ':(exclude,glob)skills/debate/templates/debate-scratchpad.md' | xargs -0 -r satz lint --strict",
+        "exclude": [
+          "skills/debate/templates/debate-scratchpad.md"
+        ],
+        "glob": [
+          "instructions/AGENTS.md",
+          "skills/test/**/*.md",
+          "skills/strict-tdd/**/*.md",
+          "skills/scrut/**/*.md",
+          "skills/implement/reference/subagent-workflow.md",
+          "agents/tester.md",
+          "skills/code/SKILL.md",
+          "satz.toml",
+          ".satz/lint/**/*.md"
         ]
       },
       "tool-lock": {
