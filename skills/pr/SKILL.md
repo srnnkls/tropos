@@ -29,7 +29,7 @@ On the `tfcprr` route the script exits silently. If it printed `no-pr`, ask for 
 
 # PR Skill
 
-Requires the `gh-review` extension (`gh extension install srnnkls/gh-review`), exposed as `gh review`.
+Run `gh extension install srnnkls/gh-review` when `gh review` is missing.
 
 :::routes{ordered protocol}
 | Pattern | Route | Action |

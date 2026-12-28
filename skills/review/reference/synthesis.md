@@ -74,22 +74,14 @@ Critical → High → Medium; within a severity, group by gate.
 
 `—` = not in scope for this role. On failure, the parenthetical names the failing harness(es).
 
-## Structural Analysis Summary (Architecture Role)
+## Role Analysis Format
+
+One line per role, from its report extension:
 
 ```
-Coupling: stable | New hotspots: 0 | Cycles: 0 | Impact radius: 3
-```
-
-## Compliance Analysis Summary (Compliance Role)
-
-```
-Languages: python | Rules: 12 | Violations: 1
-```
-
-## Abstraction Analysis Summary (Abstractions Role)
-
-```
-Definitions checked: 7 | Owners found: 1 | Misfits: 0
+Architecture: Coupling: stable | New hotspots: 0 | Cycles: 0 | Impact radius: 3
+Compliance: Languages: python | Rules: 12 | Violations: 1
+Abstractions: Definitions checked: 7 | Owners found: 1 | Misfits: 0
 ```
 
 ## Issue Presentation Format

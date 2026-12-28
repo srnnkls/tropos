@@ -31,6 +31,8 @@ henia:
 :::
 # peer
 
+Call external harnesses only through `peer`, never `codex exec` or `omp` directly.
+
 Runner: `skills/peer/scripts/peer`, deployed by Phora to `~/.local/bin/peer`, reading the deployed skill's registry plus its user layer (`henia show 'peer.reference.routing#registry'`), and helpers (`PEER_HOME` overrides). Commands: `peer --help`, `peer route --help`.
 
 ## Dispatch

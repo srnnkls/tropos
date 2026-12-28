@@ -22,7 +22,7 @@ henia:
 
 # tfcprr — tfcp + reply + resolve
 
-Run in order; a failure at any step stops the rest:
+Run three steps, each only after the one before it succeeded:
 
 1. tfcp — triage, fix, commit (hook gate), push, owned by `tfcp` (`henia show 'tfcp'`); returns the short SHA.
 2. reply — `gh review reply`, naming the SHA. Never reply "Done in `<sha>`" unless the fix, commit, and push landed.

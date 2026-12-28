@@ -1,6 +1,6 @@
 # Code Review Playbook
 
-Timeouts, parse failures, partial results, execution classes: review harnesses (`henia show 'review.reference.harnesses'`). Reviewer selection and availability: peer routing (`henia show 'peer.reference.routing'`).
+Use review harnesses (`henia show 'review.reference.harnesses'`) for timeouts, parse failures, partial results, and execution classes, and peer routing (`henia show 'peer.reference.routing'`) for reviewer selection and availability.
 
 ## Target Detection
 
