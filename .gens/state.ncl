@@ -6,23 +6,39 @@
       entries = {
         "actions.can_approve_pull_request_reviews" = { owned = "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b" },
         "actions.default_workflow_permissions" = { owned = "6f3658822a73dc4c1d09ba64a062d0d1ef89fb250f5f5923c3a1755c2f63b1db" },
-        rulesets = { owned = "8529d8f74c1acc89a8be6035c2f031609a967ce36fde2803f0b00af604053bf2" },
+        "rulesets[name=\"ci\"]" = { owned = "eb8b0f0d421f689aaf2b268ea54e0b012830c0842b61c8cbc4820f84e5c29d8e" },
+        "rulesets[name=\"ci\"].bypass_actors" = { owned = "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945" },
+        "rulesets[name=\"ci\"].conditions" = { owned = "e7cd9f1f298c8048e74d304de6f73be077701353caa4cc0c01bd19e0ce5a376a" },
+        "rulesets[name=\"ci\"].enforcement" = { owned = "db0fb2bf5ebc424454c3e11b5ee8bfb43af24a52e561aa49e94143831dc6fd93" },
+        "rulesets[name=\"ci\"].rules[type=\"required_status_checks\"]" = { owned = "93cb6910f51f24cd3c4bdc4cb25a543fd547c677da98fceb6dcaf50df9148536" },
+        "rulesets[name=\"ci\"].rules[type=\"required_status_checks\"].parameters" = { owned = "a491c914309e18f7e8670cabe1b23edcd89a548357598ecd5aef6a068589fc56" },
+        "rulesets[name=\"ci\"].target" = { owned = "fcce49047e714afffc4f1581b5ce472263ed7631521c9c8d5bcded98d3988d6d" },
         version = { owned = "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b" },
       },
       containers = [
         "actions",
+        "rulesets",
+        "rulesets[name=\"ci\"]",
+        "rulesets[name=\"ci\"].rules",
+        "rulesets[name=\"ci\"].rules[type=\"required_status_checks\"]",
       ],
     },
     origins = {
       "actions.can_approve_pull_request_reviews" = "gh-settings/gh-settings.actions.can_approve_pull_request_reviews",
       "actions.default_workflow_permissions" = "gh-settings/gh-settings.actions.default_workflow_permissions",
-      rulesets = "gh-settings/gh-settings.rulesets",
+      "rulesets[name=\"ci\"]" = "gh-settings/gh-settings.rulesets.ci",
+      "rulesets[name=\"ci\"].bypass_actors" = "gh-settings/gh-settings.rulesets.ci.bypass_actors",
+      "rulesets[name=\"ci\"].conditions" = "gh-settings/gh-settings.rulesets.ci.conditions",
+      "rulesets[name=\"ci\"].enforcement" = "gh-settings/gh-settings.rulesets.ci.enforcement",
+      "rulesets[name=\"ci\"].rules[type=\"required_status_checks\"]" = "gh-settings/gh-settings.rulesets.ci.rules.required_status_checks",
+      "rulesets[name=\"ci\"].rules[type=\"required_status_checks\"].parameters" = "gh-settings/gh-settings.rulesets.ci.rules.required_status_checks.parameters",
+      "rulesets[name=\"ci\"].target" = "gh-settings/gh-settings.rulesets.ci.target",
       version = "gh-settings/gh-settings.version",
     },
     registries = {
       gh-settings = {
         registry = "loqui",
-        commit = "9a8402588d3ea84b6e66a3d5b35cf9adc2126cc7",
+        commit = "003becd662f1c7e7a78886002478942f189cfec9",
       },
     },
     created = true,
@@ -36,7 +52,7 @@
         "jobs.gate.env.MISE_LOCKED" = { owned = "391552c099c101b131feaf24c5795a6a15bc8ec82015424e0d2b4274a369a0bf" },
         "jobs.gate.env.MISE_LOCKED_SCOPES" = { owned = "471cacee86a419f75111098ba664eeb1e7db51b9436a9821c23851df5ed52c15" },
         "jobs.gate.runs-on" = { owned = "143aa7b7add26b5b9dac6a97b3c390d5c93105c52bf6bb961bd28bc38176114a" },
-        "jobs.gate.steps" = { owned = "ca16100baf9dbf78e7069ec6f50657f3726936adf068ab35b91294a8f416a1d7" },
+        "jobs.gate.steps" = { owned = "219cdff9071f2354ea64b621c11bfd4638802db599a5c882f276812d32e8831f" },
         "jobs.gate.strategy" = { owned = "9be0a2235f863d6b1a68a18de1b4cd955de42d4be1e2b7bcec2896e5461f3203" },
         "jobs.gate.timeout-minutes" = { owned = "624b60c58c9d8bfb6ff1886c2fd605d2adeb6ea4da576068201b6c6958ce93f4" },
         name = { owned = "ef173e6ef1eadabebf697a84c0c819b54cd6176f87a2d15098eb6316e5d84b12" },
@@ -87,7 +103,7 @@
     registries = {
       github-actions = {
         registry = "loqui",
-        commit = "9a8402588d3ea84b6e66a3d5b35cf9adc2126cc7",
+        commit = "003becd662f1c7e7a78886002478942f189cfec9",
       },
     },
     sources = {
@@ -100,7 +116,7 @@
     registries = {
       license = {
         registry = "loqui",
-        commit = "9a8402588d3ea84b6e66a3d5b35cf9adc2126cc7",
+        commit = "003becd662f1c7e7a78886002478942f189cfec9",
       },
     },
     text = {
@@ -114,7 +130,7 @@
     registries = {
       license = {
         registry = "loqui",
-        commit = "9a8402588d3ea84b6e66a3d5b35cf9adc2126cc7",
+        commit = "003becd662f1c7e7a78886002478942f189cfec9",
       },
     },
     text = {
@@ -128,7 +144,7 @@
     registries = {
       hk = {
         registry = "loqui",
-        commit = "9a8402588d3ea84b6e66a3d5b35cf9adc2126cc7",
+        commit = "003becd662f1c7e7a78886002478942f189cfec9",
       },
     },
     text = {
@@ -179,15 +195,15 @@
     registries = {
       gh-settings = {
         registry = "loqui",
-        commit = "9a8402588d3ea84b6e66a3d5b35cf9adc2126cc7",
+        commit = "003becd662f1c7e7a78886002478942f189cfec9",
       },
       hk = {
         registry = "loqui",
-        commit = "9a8402588d3ea84b6e66a3d5b35cf9adc2126cc7",
+        commit = "003becd662f1c7e7a78886002478942f189cfec9",
       },
       mise = {
         registry = "loqui",
-        commit = "9a8402588d3ea84b6e66a3d5b35cf9adc2126cc7",
+        commit = "003becd662f1c7e7a78886002478942f189cfec9",
       },
     },
   },
@@ -195,11 +211,11 @@
     registries = {
       scrut = {
         registry = "loqui",
-        commit = "9a8402588d3ea84b6e66a3d5b35cf9adc2126cc7",
+        commit = "003becd662f1c7e7a78886002478942f189cfec9",
       },
     },
     text = {
-      hash = "6bff452f3d67ad6b4c6b59056701f71b8f35dd660dea3f7f14d26b50cd200028",
+      hash = "d546d2901f1527284ab0a9eced99950e25849290dc33e4815bad6292fc761576",
       origin = "scrut/scrut.outputs.\"tests/scrut/fixture\"",
       source = 'registry,
     },
@@ -208,7 +224,7 @@
     registries = {
       scrut = {
         registry = "loqui",
-        commit = "9a8402588d3ea84b6e66a3d5b35cf9adc2126cc7",
+        commit = "003becd662f1c7e7a78886002478942f189cfec9",
       },
     },
     text = {
