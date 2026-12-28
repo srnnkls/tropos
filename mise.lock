@@ -102,6 +102,23 @@ url = "https://github.com/srnnkls/phora/releases/download/v0.8.0/phora-aarch64-a
 url_api = "https://api.github.com/repos/srnnkls/phora/releases/assets/913346730"
 provenance = "github-attestations"
 
+[[tools."github:srnnkls/satz"]]
+version = "0.3.1"
+backend = "github:srnnkls/satz"
+specifiers = ["0.3.1"]
+
+[tools."github:srnnkls/satz"."platforms.linux-x64"]
+checksum = "sha256:c2a063b321a46e71497354580048b4f5f09b85f4aac556672021defe09f79f07"
+url = "https://github.com/srnnkls/satz/releases/download/v0.3.1/satz-cli-x86_64-unknown-linux-gnu.tar.xz"
+url_api = "https://api.github.com/repos/srnnkls/satz/releases/assets/912941489"
+provenance = "github-attestations"
+
+[tools."github:srnnkls/satz"."platforms.macos-arm64"]
+checksum = "sha256:9fa18d0587b2f1704b11f7de27da2948f6e93cbb8d06f3dbe4bcfd57c5885da0"
+url = "https://github.com/srnnkls/satz/releases/download/v0.3.1/satz-cli-aarch64-apple-darwin.tar.xz"
+url_api = "https://api.github.com/repos/srnnkls/satz/releases/assets/912941421"
+provenance = "github-attestations"
+
 [[tools.hk]]
 version = "2.14.0"
 backend = "packslip:github.com/jdx/hk"

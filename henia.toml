@@ -31,6 +31,9 @@ provide = ["ponytail:ponytail"]
 output = ".henia/build"
 clean = true
 
+[lint]
+disable = ["duplicate-content", "duplicate-heading", "unprovided-slot"]
+
 [lint.config.relative-skill-link]
 severity = "error"
 

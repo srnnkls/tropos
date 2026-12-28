@@ -112,6 +112,19 @@
     },
     created = true,
   },
+  ".satz/lint/agents.md" = {
+    registries = {
+      satz = {
+        registry = "loqui",
+        commit = "003becd662f1c7e7a78886002478942f189cfec9",
+      },
+    },
+    text = {
+      hash = "359c954c3032bf4884928cf550c939dcf75d6a991f312f9d9acbe47e3a670fcf",
+      origin = "satz/satz.outputs.\".satz/lint/agents.md\"",
+      source = 'registry,
+    },
+  },
   LICENSE-APACHE = {
     registries = {
       license = {
@@ -140,6 +153,35 @@
       source = 'registry,
     },
   },
+  "henia.toml" = {
+    record = {
+      scheme = 'meros-1,
+      entries = {
+        "lint.disable[=\"duplicate-content\"]" = { owned = "d91c76dde25744b7338d9e5aef5466426c6c440d4437700cb9101a529927a9b6" },
+        "lint.disable[=\"duplicate-heading\"]" = { owned = "279fd28c3227d8512c460128478f40f80c1743504a8d4a12487479677efbb1b1" },
+        "lint.disable[=\"unprovided-slot\"]" = { owned = "d6c9c01494cb4ee71c21bd4196cc762811f1b80095d48c10fa0b320872e782ca" },
+      },
+      containers = [
+        "lint.disable",
+      ],
+    },
+    origins = {
+      "lint.disable[=\"duplicate-content\"]" = "henia/henia.outputs.\"henia.toml\".lint.disable",
+      "lint.disable[=\"duplicate-heading\"]" = "henia/henia.outputs.\"henia.toml\".lint.disable",
+      "lint.disable[=\"unprovided-slot\"]" = "henia/henia.outputs.\"henia.toml\".lint.disable",
+    },
+    registries = {
+      henia = {
+        registry = "loqui",
+        commit = "003becd662f1c7e7a78886002478942f189cfec9",
+      },
+    },
+    sources = {
+      "lint.disable[=\"duplicate-content\"]" = 'project,
+      "lint.disable[=\"duplicate-heading\"]" = 'project,
+      "lint.disable[=\"unprovided-slot\"]" = 'project,
+    },
+  },
   "hk.pkl" = {
     registries = {
       hk = {
@@ -148,7 +190,7 @@
       },
     },
     text = {
-      hash = "23ea0b195c9329c1fa2aadf11ff760a8dd18e4926131d867dd59e4f125def2c5",
+      hash = "bcea2ac3450dbffbf2fbcfd2ba17d52ddbf1936b55c8833b792f4b30b68a7458",
       origin = "hk/hk.outputs.\"hk.pkl\"",
       source = 'project,
     },
@@ -165,6 +207,7 @@
         "tasks.test.depends[=\"test:*\"]" = { owned = "7f99be9a0fcfe66dd13d5880341407a252bb8192c9b33ffc1434cec9839843c6" },
         "tasks.test.description" = { owned = "b92e650084b966e3007af37522cd4e76db61b293264ce28ddf0feeaf2911f89f" },
         "tools.\"github:noirbizarre/gh-settings\"" = { owned = "a09e2d94133d00d7d72ce4dcb988afb0adf5e34fc0dd8068f9fd582899d63034" },
+        "tools.\"github:srnnkls/satz\"" = { owned = "beb7795768ce14d3408406b11381cb9cea141cbd1f9c49b5ef99b4747fb0d5f9" },
         "tools.arbitre" = { owned = "536c8d78e8a0acbef96c0881c0b313c1dc7090176417df5982b2c7c82423ca16" },
         "tools.hk" = { owned = "3b269e1ece970ba24802d56fa572af6ef4cd3bc14851156a20bd38ac16b527a0" },
         "tools.shellcheck" = { owned = "3b86e7201bc6023aba138a7b502b5a3d16d3bcc87fb95b1654b716a8a3ea2f6b" },
@@ -187,6 +230,7 @@
       "tasks.test.depends[=\"test:*\"]" = "mise/mise.tasks.test.depends",
       "tasks.test.description" = "mise/mise.tasks.test.description",
       "tools.\"github:noirbizarre/gh-settings\"" = "gh-settings/gh-settings.mise.tools.\"github:noirbizarre/gh-settings\"",
+      "tools.\"github:srnnkls/satz\"" = "satz/satz.outputs.\"mise.toml\".tools.\"github:srnnkls/satz\"",
       "tools.arbitre" = "mise/mise.tools.arbitre",
       "tools.hk" = "hk/hk.mise.tools.hk",
       "tools.shellcheck" = "mise/mise.tools.shellcheck",
@@ -205,7 +249,50 @@
         registry = "loqui",
         commit = "003becd662f1c7e7a78886002478942f189cfec9",
       },
+      satz = {
+        registry = "loqui",
+        commit = "003becd662f1c7e7a78886002478942f189cfec9",
+      },
     },
+  },
+  "satz.toml" = {
+    record = {
+      scheme = 'meros-1,
+      entries = {
+        "lint.config.duplicate-content.min-words" = { owned = "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d" },
+        "lint.config.over-budget.max-page.\".md\"" = { owned = "284b7e6d788f363f910f7beb1910473e23ce9d6c871f1ce0f31f22a982d48ad4" },
+        "lint.config.over-budget.max-page.\"instructions/AGENTS.md\"" = { owned = "bdc5d8a48c23897906b09a9a3680bd2e9c8b3121edbda36f949800f0959c8d55" },
+        "lint.enable[=\"bold-emphasis\"]" = { owned = "24676b782b5022a39a285ab74daf159f4eb209562d694bf8cf1e5b99eef0fe95" },
+        "lint.enable[=\"bold-run-in-head\"]" = { owned = "140d584ee063871c2116eaef576448815f20dff55bbe0f4c0ea983f1928e930c" },
+        "lint.enable[=\"caps-emphasis\"]" = { owned = "08377aefcf17bd20bfde07038d4c1caa82b0fcf74bac6eb2bb207a19068d6c3a" },
+      },
+      containers = [
+        "lint",
+        "lint.config",
+        "lint.config.duplicate-content",
+        "lint.config.over-budget",
+        "lint.config.over-budget.max-page",
+        "lint.enable",
+      ],
+    },
+    origins = {
+      "lint.config.duplicate-content.min-words" = "satz/satz.outputs.\"satz.toml\".lint.config.duplicate-content.min-words",
+      "lint.config.over-budget.max-page.\".md\"" = "satz/satz.outputs.\"satz.toml\".lint.config.over-budget.max-page.\".md\"",
+      "lint.config.over-budget.max-page.\"instructions/AGENTS.md\"" = "satz/satz.outputs.\"satz.toml\".lint.config.over-budget.max-page.\"instructions/AGENTS.md\"",
+      "lint.enable[=\"bold-emphasis\"]" = "satz/satz.outputs.\"satz.toml\".lint.enable",
+      "lint.enable[=\"bold-run-in-head\"]" = "satz/satz.outputs.\"satz.toml\".lint.enable",
+      "lint.enable[=\"caps-emphasis\"]" = "satz/satz.outputs.\"satz.toml\".lint.enable",
+    },
+    registries = {
+      satz = {
+        registry = "loqui",
+        commit = "003becd662f1c7e7a78886002478942f189cfec9",
+      },
+    },
+    sources = {
+      "lint.config.over-budget.max-page.\"instructions/AGENTS.md\"" = 'project,
+    },
+    created = true,
   },
   "tests/scrut/fixture" = {
     registries = {
