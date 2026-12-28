@@ -15,7 +15,7 @@ henia:
 
 # Scrut
 
-A scrut test is a Markdown document a reviewer reads top to bottom: prose states the behavior, each block shows the exact input and the expected output.
+Write a scrut test as a Markdown document a reviewer reads top to bottom: prose states the behavior, each block shows the exact input and the expected output.
 
 - Build every input inline, in a setup block right before the check that uses it: heredocs for files, plain `git`/`mkdir` for state. No data files beside the test.
 - An external fixture may only make the environment clean, stable and reproducible (isolated `HOME`, pinned config, fixed clock); it carries no test data.

@@ -41,9 +41,9 @@ metadata:
 
 # Autonomous Implementation Loop
 
-Focus: $ARGUMENTS
+:$loop authorizes strict delegated implementation; the orchestrator never writes tests or production code.
 
-:$loop authorizes strict delegated implementation; the orchestrator authors no tests or production code.
+Focus: $ARGUMENTS
 
 1. Read matching scopes and their `tasks.yaml`; gate each selected scope per `henia show 'implement.operations.execute#1-load-and-gate-the-scope'`.
 2. Run `henia show 'loop.operations.iterate'` once per dependency batch.

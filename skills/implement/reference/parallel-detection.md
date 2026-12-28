@@ -1,6 +1,6 @@
 # Parallel Task Detection
 
-Build the widest file-safe batch allowed by explicit dependencies and known mutation paths.
+Build the widest file-safe batch allowed by explicit dependencies and known mutation paths; sequence batches only where dependencies or mutation overlap require it.
 
 ## Authority
 
@@ -10,7 +10,7 @@ Build the widest file-safe batch allowed by explicit dependencies and known muta
 
 Missing `files` is a scope gap, never a reason to run single-task pipelines serially. For all ready tasks without paths:
 
-1. launch one bounded read-only discovery wave; each explorer orients per the Global Agent Contract's Tools and context section, then runs targeted symbol/path lookups;
+1. launch one bounded read-only discovery wave; each explorer orients, then runs targeted symbol/path lookups;
 2. persist resolved paths in `tasks.yaml`;
 3. stop a task whose mutation boundary stays unknown with a scope gap.
 
@@ -21,7 +21,3 @@ Never assume two unknown tasks are independent or silently isolate each into its
 A ready task (every `depends_on` done) enters the earliest batch whose tasks' `files` do not overlap its own. A dependency cycle, unknown dependency ID, or unresolved mutation boundary is an error.
 
 `files` is a mutation boundary; expand it only when a named shared file will actually be edited, not for indirect callers or generated artifacts.
-
-## Execution
-
-Sequence batches only where dependencies or mutation overlap require it.

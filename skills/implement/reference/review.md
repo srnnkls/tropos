@@ -1,6 +1,6 @@
 # Implementation Review State
 
-`scopes/<state>/<scope>/review.yaml` is the sole authority for implementation findings, resolutions, deferred issues, batch review outcomes, and multi-batch integration review.
+Write implementation findings, resolutions, deferred issues, batch review outcomes, and multi-batch integration review only to `scopes/<state>/<scope>/review.yaml`, their sole authority.
 
 ## Schema
 
