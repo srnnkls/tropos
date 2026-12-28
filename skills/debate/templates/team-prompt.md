@@ -1,7 +1,5 @@
 # Team Prompt
 
-Fill `{COLOR}`, `{topic}`, `{stance}` and `{context}` per team.
-
 ```
 You are the {COLOR} TEAM in a debate on: {topic}
 

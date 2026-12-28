@@ -1,7 +1,5 @@
 # Adversarial Techniques — Reference
 
-Sources for `henia show 'adversarial'`.
-
 ## Round 1 — Frame Attack
 
 - Pre-mortem: [Klein, HBR 2007](https://hbr.org/2007/09/performing-a-project-premortem), [Klein on the Premortem method](https://www.gary-klein.com/premortem)

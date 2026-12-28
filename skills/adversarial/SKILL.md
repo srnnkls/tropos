@@ -15,8 +15,6 @@ henia:
 
 # Adversarial Focus
 
-Sources: `henia show 'adversarial.reference'`.
-
 ## Behavioral Rules
 
 - State results, not steps. No "let me…", "I'll first…", "now I'll…".
@@ -28,7 +26,7 @@ Sources: `henia show 'adversarial.reference'`.
 
 ## Three Rounds
 
-Run all three in order before declaring an answer.
+Run all three in order before declaring an answer; sources: `henia show 'adversarial.reference'`.
 
 | Round | Attack | Techniques | Output |
 |---|---|---|---|
