@@ -1,6 +1,6 @@
 # Design Document Quality Model
 
-Every design choice states what was decided, its motivation (a constraint, insight, or observed problem), alternatives considered with rejection reasons, and the accepted tradeoffs.
+For every design choice, write what was decided, its motivation (a constraint, insight, or observed problem), alternatives considered with rejection reasons, and the accepted tradeoffs.
 
 | Section | Requirement |
 |---|---|

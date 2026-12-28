@@ -18,13 +18,13 @@ ${PROBLEM_NARRATIVE}
 
 ${DESCRIPTION}
 
-**Rejected:** ${SPECIFIC_REASON}
+Rejected: ${SPECIFIC_REASON}
 
 ### ${ALTERNATIVE_B}
 
 ${DESCRIPTION}
 
-**Rejected:** ${SPECIFIC_REASON}
+Rejected: ${SPECIFIC_REASON}
 
 ### Selected: ${CHOSEN_APPROACH}
 

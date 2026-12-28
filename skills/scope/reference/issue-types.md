@@ -35,4 +35,4 @@ Primary: ask if uncovered. Secondary: ask after primary areas, within the questi
 
 ## Documents per Type
 
-Documents and sections per type: Step 4 (`henia show 'scope#step-4-create-directory-and-documents'`).
+Documents and sections per type: Step 4 (`henia show 'scope.reference.documents#step-4-create-directory-and-documents'`).
