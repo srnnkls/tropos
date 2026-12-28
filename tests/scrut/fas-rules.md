@@ -4,12 +4,13 @@ shell: tests/scrut/fixture
 
 # FAS rules
 
-`fas eval` evaluates a Claude Code hook payload against `rules/fas` alone and
+`fas eval` evaluates a Claude Code hook payload, `fixtures/hooks/bash.json` with the
+command set, against `rules/fas` alone and
 prints the context it injects, or `-` for none.
 
 ```scrut
 $ rules="$TESTDIR/../../rules/fas"; \
-> post() { jq -nc --arg c "$1" '{hook_event_name:"PostToolUse",tool_name:"Bash",tool_input:{command:$c}}' \
+> post() { jq -c --arg c "$1" '.tool_input.command = $c' "$TESTDIR/fixtures/hooks/bash.json" \
 >   | fas eval --config "$rules" \
 >   | jq -r '.hookSpecificOutput.additionalContext // "-"'; }
 ```

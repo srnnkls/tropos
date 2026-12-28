@@ -1,0 +1,11 @@
+[sources]
+tropos = { path = "tropos", deploy = "link", transitive = true }
+henia = { build = { inputs = ["tropos"], run = 'henia build "$PHORA_INPUT/tropos" --output "$PHORA_OUTPUT"', key = "henia --version" } }
+
+[targets.input]
+path = "input"
+sources = ["tropos"]
+
+[targets.out]
+path = "out"
+sources.henia = { collapse = false }

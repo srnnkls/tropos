@@ -13,18 +13,7 @@ fields follow the [Claude Code skill contract](https://code.claude.com/docs/en/s
 [Agent Skills specification](https://agentskills.io/specification).
 
 ```scrut
-$ root=$(cd "$TESTDIR/../.." && pwd -P); \
-> cat > phora.toml <<TOML
-> [sources]
-> tropos = { path = "$root", deploy = "link", transitive = true }
-> henia = { build = { inputs = ["tropos"], run = "henia build \"\$PHORA_INPUT/tropos\" --output \"\$PHORA_OUTPUT\"", key = "henia --version" } }
-> [targets.input]
-> path = "input"
-> sources = ["tropos"]
-> [targets.out]
-> path = "out"
-> sources.henia = { collapse = false }
-> TOML
+$ cp "$TESTDIR/fixtures/consumer/phora.toml" . && ln -s "$(cd "$TESTDIR/../.." && pwd -P)" tropos
 ```
 
 ```scrut

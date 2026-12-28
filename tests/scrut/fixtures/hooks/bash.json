@@ -1,0 +1,20 @@
+{
+  "session_id": "8c1f6a52-3d0e-4b7a-9f64-2e5b7c90d1a3",
+  "transcript_path": "/work/.claude/projects/-work-demo/8c1f6a52-3d0e-4b7a-9f64-2e5b7c90d1a3.jsonl",
+  "cwd": "/work/demo",
+  "permission_mode": "default",
+  "hook_event_name": "PostToolUse",
+  "tool_name": "Bash",
+  "tool_input": {
+    "command": "git log --oneline -1",
+    "description": "Show the latest commit"
+  },
+  "tool_response": {
+    "stdout": "6119c00 chore: take henia 0.1.5",
+    "stderr": "",
+    "interrupted": false,
+    "isImage": false,
+    "noOutputExpected": false
+  },
+  "tool_use_id": "toolu_01Vh7RkQ2mXc9TzLbN4sWpEy"
+}
