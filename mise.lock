@@ -2,6 +2,34 @@
 
 lockfile_version = 5
 
+[conda-packages.linux-x64."_openmp_mutex-4.5-20_gnu@5ccb58a007fe5626d5765256a0c18b6f"]
+url = "https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda"
+checksum = "sha256:1dd3fffd892081df9726d7eb7e0dea6198962ba775bd88842135a4ddb4deb3c9"
+
+[conda-packages.linux-x64."libgcc-16.2.0-ha9f2e26_10@5ccb58a007fe5626d5765256a0c18b6f"]
+url = "https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_10.conda"
+checksum = "sha256:33ebbb8512f7df4586553b20f8b3639cb7c317eff04f77157a24d5c5d9b7f108"
+
+[conda-packages.linux-x64."libgomp-16.2.0-he0feb66_10@5ccb58a007fe5626d5765256a0c18b6f"]
+url = "https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_10.conda"
+checksum = "sha256:8f10809bcc745bca927dabc57eac358045e22aa1382a07af40253d2c55b9dfd8"
+
+[conda-packages.linux-x64."ncurses-6.6-hdb14827_1@5ccb58a007fe5626d5765256a0c18b6f"]
+url = "https://conda.anaconda.org/conda-forge/linux-64/ncurses-6.6-hdb14827_1.conda"
+checksum = "sha256:5d46557214ed184381dafe835b7c94a474a1c3b307a08a250b1ea4779b44ffb3"
+
+[conda-packages.linux-x64."readline-8.3-h45f7bd0_2@5ccb58a007fe5626d5765256a0c18b6f"]
+url = "https://conda.anaconda.org/conda-forge/linux-64/readline-8.3-h45f7bd0_2.conda"
+checksum = "sha256:ccbf9d768e84148486f7145aafb4c2ded28c8ce507530b48df17a52a9167a9fb"
+
+[conda-packages.macos-arm64."ncurses-6.6-he64c551_1@c1b73878875fcef502c3d18f6926f84c"]
+url = "https://conda.anaconda.org/conda-forge/osx-arm64/ncurses-6.6-he64c551_1.conda"
+checksum = "sha256:7024a48c8c0d0114ed4ab53c76bf9275d50e91ba7cea367a9aead638d3c29c68"
+
+[conda-packages.macos-arm64."readline-8.3-hf868849_2@c1b73878875fcef502c3d18f6926f84c"]
+url = "https://conda.anaconda.org/conda-forge/osx-arm64/readline-8.3-hf868849_2.conda"
+checksum = "sha256:a27eb4b71e187e72b493fb9cae4276566bbaf5a3c243a01bf51019294c010e88"
+
 [[tools.arbitre]]
 version = "3.1.0"
 backend = "packslip:github.com/jdx/arbitre"
@@ -16,6 +44,33 @@ signer = "sigstore-oidc:https://github.com/jdx/arbitre/.github/workflows/release
 checksum = "sha256:930459d98e3006c5d1db3758971975f080d2e49600415a48c856d95f023f52e4"
 url = "https://github.com/jdx/arbitre/releases/download/v3.1.0/arbitre_3.1.0_darwin_arm64.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/arbitre/.github/workflows/release-v3.yaml"
+
+[[tools."conda:bash"]]
+version = "5.3"
+backend = "conda:bash"
+specifiers = ["5.3"]
+
+[tools."conda:bash".options]
+channel = "conda-forge"
+
+[tools."conda:bash"."platforms.linux-x64"]
+checksum = "sha256:b47d73162d8b008c9984e8fbe207dfe96e9986f943cd158ed29adcec5493eed5"
+url = "https://conda.anaconda.org/conda-forge/linux-64/bash-5.3-hc8f965d_0.conda"
+conda_deps = [
+    "readline-8.3-h45f7bd0_2@5ccb58a007fe5626d5765256a0c18b6f",
+    "libgcc-16.2.0-ha9f2e26_10@5ccb58a007fe5626d5765256a0c18b6f",
+    "ncurses-6.6-hdb14827_1@5ccb58a007fe5626d5765256a0c18b6f",
+    "_openmp_mutex-4.5-20_gnu@5ccb58a007fe5626d5765256a0c18b6f",
+    "libgomp-16.2.0-he0feb66_10@5ccb58a007fe5626d5765256a0c18b6f",
+]
+
+[tools."conda:bash"."platforms.macos-arm64"]
+checksum = "sha256:569d0e58c60cb9282182dc648a779d245d41dd5e944c55292803450edba3a833"
+url = "https://conda.anaconda.org/conda-forge/osx-arm64/bash-5.3-hea35128_0.conda"
+conda_deps = [
+    "readline-8.3-hf868849_2@c1b73878875fcef502c3d18f6926f84c",
+    "ncurses-6.6-he64c551_1@c1b73878875fcef502c3d18f6926f84c",
+]
 
 [[tools."github:facebookincubator/scrut"]]
 version = "0.4.3"
