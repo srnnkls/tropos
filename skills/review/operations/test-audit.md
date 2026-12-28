@@ -1,18 +1,14 @@
 # Test Quality Audit
 
-Audit named or changed tests for reachable failure modes that let a broken implementation pass.
+Audit only named or changed tests, for reachable failure modes that let a broken implementation pass.
 
 ## Target
 
 Use `$TARGET` when supplied; otherwise only test files changed in the current diff. With neither, report that no bounded target was supplied. Never enumerate the whole test tree.
 
-## Finding Bar
+## Criteria
 
-Apply the canonical finding bar (`henia show 'review.reference.finding-bar'`).
-
-## Failure Modes
-
-Apply the canonical test failure modes (`henia show 'test.reference.failure-modes'`) and the listed `review.tests` providers (review slots: `henia show 'review#slots'`).
+Apply the finding bar (`henia show 'review.reference.finding-bar'`), the test failure modes (`henia show 'test.reference.failure-modes'`), and the listed `review.tests` providers (review slots: `henia show 'review#slots'`).
 
 ## Workflow
 

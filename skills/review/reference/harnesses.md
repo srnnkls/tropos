@@ -1,6 +1,6 @@
 # Review Harnesses
 
-Registry and dispatch mechanics: peer routing contract (`henia show 'peer.reference.routing'`). External harness flags and failures: peer skill (`henia show 'peer'`).
+Use peer routing (`henia show 'peer.reference.routing'`) for registry and dispatch mechanics, and the peer skill (`henia show 'peer'`) for external harness flags and failures.
 
 ## Dispatch Prompt
 
@@ -29,9 +29,10 @@ Read every successful native result and every `ok` peer manifest file; result fi
 Required successful reports by dispatch owner:
 
 - ad-hoc standalone review: at least one; disclose missing coverage;
-- issue-authoring gate: one successful report from every execution class in its explicit selection or the live default reviewer ensemble;
-- configured scope review: one successful report from every execution class selected by `validation.yaml.review_config`, resolved against live routing;
-- implementation-owned initial or integration review: one successful report from every execution class in the immutable batch snapshot;
+- class-gated wave: one successful report from every execution class its configuration source selects:
+  - issue-authoring gate: its explicit selection or the live default reviewer ensemble;
+  - configured scope review: `validation.yaml.review_config`, resolved against live routing;
+  - implementation-owned initial or integration review: the immutable batch snapshot;
 - post-fix targeted re-review: exactly one compatible reviewer report under the canonical fix protocol (`henia show 'review.reference.synthesis#46-fix-and-re-review-protocol'`), no per-class minimum.
 
 No mode proceeds with zero successful reports or requires a class absent from its configuration source.

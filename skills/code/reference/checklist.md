@@ -1,6 +1,6 @@
 # Code Review Checklist
 
-Severity: review severity contract (`henia show 'review.reference.report#issue-severity'`).
+Use the review severity contract (`henia show 'review.reference.report#issue-severity'`) for every failed check.
 
 | Gate | Check |
 |---|---|

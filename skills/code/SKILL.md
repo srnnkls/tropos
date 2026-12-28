@@ -34,7 +34,7 @@ henia:
 
 # Code Domain
 
-Code orientation, language guidance, and review roles for explicit workflows.
+Run an operation below only on explicit skill invocation; an ordinary task implies none.
 
 :slot[code.orientation]{.inline}
 
@@ -46,8 +46,6 @@ Code orientation, language guidance, and review roles for explicit workflows.
 | `review <target>` | Invoke :$review with `<target>` and code review roles |
 | `test <target>` | Invoke :$test with `<target>` and local test conventions |
 | Missing | Ask which explicit operation to run |
-
-No operation is inferred from an ordinary task outside explicit skill invocation.
 :::
 
 ::::
@@ -91,7 +89,7 @@ Conventions: a `test.conventions` provider (test slots: `henia show 'test#slots'
 | Compliance | Style | `henia show 'code.reference.roles.compliance'` |
 | Abstractions | Abstractions | `henia show 'code.reference.roles.abstractions'` |
 
-Write each role prompt per review dispatch prompt (`henia show 'review.reference.harnesses#dispatch-prompt'`) and dispatch per concurrent dispatch (`henia show 'review.reference.harnesses#concurrent-dispatch'`); role files supply behavior. Review synthesis (`henia show 'review.reference.synthesis'`) owns disposition, grouping, user decisions, targeted re-review, and stopping.
+Write each role prompt per review dispatch prompt (`henia show 'review.reference.harnesses#dispatch-prompt'`) and dispatch per concurrent dispatch (`henia show 'review.reference.harnesses#concurrent-dispatch'`); role files supply behavior. Every role applies the finding bar (`henia show 'review.reference.finding-bar'`) and returns only the requested reviewer schema. Review synthesis (`henia show 'review.reference.synthesis'`) owns disposition, grouping, user decisions, targeted re-review, and stopping.
 
 :::references
 - `henia show 'code.reference.playbook'` — bounded edge-case handling
