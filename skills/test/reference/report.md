@@ -1,7 +1,5 @@
 # Tester Report
 
-Canonical tester handoff for explicit test and implementation workflows.
-
 ```yaml
 tester_report:
   status: success | gap

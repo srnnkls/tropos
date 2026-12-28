@@ -87,7 +87,7 @@ Follow `henia show 'implement.operations.execute'`. Within a phase, dispatch ser
 
 ## Failure and Recovery
 
-Follow `henia show 'implement.operations.execute#recovery-rules'`; a user-issued :$continue authorizes redispatch of the exact recorded wave. Reviewer failures: result-eligibility gate (`henia show 'review.reference.harnesses#results'`).
+Follow `henia show 'implement.operations.execute#recovery-rules'`. Reviewer failures: result-eligibility gate (`henia show 'review.reference.harnesses#results'`).
 
 ## Stop Condition
 

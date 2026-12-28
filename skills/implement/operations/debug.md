@@ -1,10 +1,6 @@
 # Bounded Debugging
 
-Find one reachable trigger and wrong outcome, then fix the narrowest shared source through the strict pipeline.
-
-## Boundary
-
-Orient per the Global Agent Contract's Tools and context section. Investigate only while it resolves a blocking unknown for the reported failure.
+Orient, then investigate only while it resolves a blocking unknown for the reported failure.
 
 ## 1. Reproduce
 
@@ -26,7 +22,7 @@ Apply `henia show 'implement.reference.root-cause-tracing'`.
 
 ## Stop Condition
 
-Stop when the reproducer passes, directly affected native validation passes, review clears, and no known blocker remains. Defer adjacent anomalies, speculative hardening, broader telemetry, and confidence runs.
+Stop per `henia show 'implement#stop-condition'`, with the reproducer as the requirement. Defer adjacent anomalies, speculative hardening, broader telemetry, and confidence runs.
 
 ## Reference
 

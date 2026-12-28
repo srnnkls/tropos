@@ -1,6 +1,6 @@
 # Implementation Agent Configuration
 
-Owns configuration resolution and batch routing snapshots for implement (`henia show 'implement'`), continue (`henia show 'continue'`), and loop (`henia show 'loop'`). The peer routing contract (`henia show 'peer.reference.routing'`) owns registry interpretation, validation, and dispatch mechanics. Standalone review selection in `validation.yaml.review_config` is separate.
+Use this resolution and batch snapshot in implement (`henia show 'implement'`), continue (`henia show 'continue'`), and loop (`henia show 'loop'`). The peer routing contract (`henia show 'peer.reference.routing'`) owns registry interpretation, validation, and dispatch mechanics. Standalone review selection in `validation.yaml.review_config` is separate.
 
 ## Schema
 
