@@ -1,5 +1,30 @@
 # Written by gens sync: what it wrote into each file, and where each value came from.
 {
+  ".github/arbitre.yaml" = {
+    record = {
+      scheme = 'meros-1,
+      entries = {
+        "self-hosted-runner.labels[=\"mini\"]" = { owned = "0e35b86da19b45127d398a2df0b018e4e8277d948ac61dd23bebc374ce698592" },
+      },
+      containers = [
+        "self-hosted-runner",
+        "self-hosted-runner.labels",
+      ],
+    },
+    origins = {
+      "self-hosted-runner.labels[=\"mini\"]" = "arbitre/arbitre.outputs.\".github/arbitre.yaml\".self-hosted-runner.labels",
+    },
+    registries = {
+      arbitre = {
+        registry = "loqui",
+        commit = "003becd662f1c7e7a78886002478942f189cfec9",
+      },
+    },
+    sources = {
+      "self-hosted-runner.labels[=\"mini\"]" = 'project,
+    },
+    created = true,
+  },
   ".github/settings.yml" = {
     record = {
       scheme = 'meros-1,
@@ -11,7 +36,7 @@
         "rulesets[name=\"ci\"].conditions" = { owned = "e7cd9f1f298c8048e74d304de6f73be077701353caa4cc0c01bd19e0ce5a376a" },
         "rulesets[name=\"ci\"].enforcement" = { owned = "db0fb2bf5ebc424454c3e11b5ee8bfb43af24a52e561aa49e94143831dc6fd93" },
         "rulesets[name=\"ci\"].rules[type=\"required_status_checks\"]" = { owned = "93cb6910f51f24cd3c4bdc4cb25a543fd547c677da98fceb6dcaf50df9148536" },
-        "rulesets[name=\"ci\"].rules[type=\"required_status_checks\"].parameters" = { owned = "a491c914309e18f7e8670cabe1b23edcd89a548357598ecd5aef6a068589fc56" },
+        "rulesets[name=\"ci\"].rules[type=\"required_status_checks\"].parameters" = { owned = "afea59bbd05f13fa02a0f7cbdc972999de3b3072c787aecf0b47e779fd29c297" },
         "rulesets[name=\"ci\"].target" = { owned = "fcce49047e714afffc4f1581b5ce472263ed7631521c9c8d5bcded98d3988d6d" },
         version = { owned = "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b" },
       },
@@ -52,8 +77,8 @@
         "jobs.gate.env.MISE_LOCKED" = { owned = "391552c099c101b131feaf24c5795a6a15bc8ec82015424e0d2b4274a369a0bf" },
         "jobs.gate.env.MISE_LOCKED_SCOPES" = { owned = "471cacee86a419f75111098ba664eeb1e7db51b9436a9821c23851df5ed52c15" },
         "jobs.gate.runs-on" = { owned = "143aa7b7add26b5b9dac6a97b3c390d5c93105c52bf6bb961bd28bc38176114a" },
-        "jobs.gate.steps" = { owned = "219cdff9071f2354ea64b621c11bfd4638802db599a5c882f276812d32e8831f" },
-        "jobs.gate.strategy" = { owned = "9be0a2235f863d6b1a68a18de1b4cd955de42d4be1e2b7bcec2896e5461f3203" },
+        "jobs.gate.steps" = { owned = "409769115535cef95f9e181ff3421fe1fc971d3ab92668031ecff60724efca49" },
+        "jobs.gate.strategy" = { owned = "d4afae5b67233bafe59776e7a195eb9de1a26e6346c72c3d22696e0184625346" },
         "jobs.gate.timeout-minutes" = { owned = "624b60c58c9d8bfb6ff1886c2fd605d2adeb6ea4da576068201b6c6958ce93f4" },
         name = { owned = "ef173e6ef1eadabebf697a84c0c819b54cd6176f87a2d15098eb6316e5d84b12" },
         on = { owned = "8a324c0626f6d862860cca96e075031faea73ddbc51d230f2c6ea2d54088c164" },

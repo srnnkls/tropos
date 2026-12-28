@@ -69,8 +69,8 @@ let loqui = import loqui in
 & loqui.ci
 & loqui.git
 & {
-  github-actions.workflow.jobs.gate.strategy.matrix.os = ["macos-latest"],
-  github-actions.setup.bash = { name = "Install bash 5, which peer needs", run = "brew install bash" },
+  github-actions.workflow.jobs.gate.strategy.matrix.os = ["mini"],
+  arbitre.self-hosted-runner.labels = ["mini"],
   github-actions.setup.henia = { name = "Fetch the locked skill packages", run = "henia sync" },
 }
 & loqui.cli
