@@ -19,8 +19,6 @@ henia:
 
 # Clarify Skill
 
-Resolve ambiguities by editing the source documents and recording each change.
-
 ::::head
 
 ## Context Detection
@@ -41,7 +39,7 @@ Resolve ambiguities by editing the source documents and recording each change.
 
 ### Step 2: Present Candidates
 
-Per candidate, in the row order of the scope ambiguity scan (`henia show 'scope#step-3-validation-human-in-the-loop'`) table, ask the user:
+Per candidate, in the priority of the ambiguity scan (`henia show 'scope.reference.create#step-3-validation-human-in-the-loop'`), ask the user:
 
 :::user-question{header="${AREA}" question="${DESCRIPTION}"}
 - [Generated options based on context]

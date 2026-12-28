@@ -1,6 +1,6 @@
 # Scope Review
 
-Runs as the creation gate (Step 8: `henia show 'scope#step-8-review-gate-mandatory'`) or standalone via scope (`henia show 'scope'`) with `review <name>`, with the same gate semantics.
+Runs as the creation gate (Step 8: `henia show 'scope.reference.create#step-8-review-gate-mandatory'`) or standalone via scope (`henia show 'scope'`) with `review <name>`, with the same gate semantics.
 
 ### Step 1: Identify Scope
 
@@ -8,7 +8,7 @@ Locate the scope per Scope Location (`henia show 'scope#scope-location'`); read 
 
 ### Step 2: Select Reviewers
 
-Select reviewers and one shared effort per reviewer selection (`henia show 'review#reviewer-selection'`). With no reviewers selected, return to reviewer configuration (Step 3.7: `henia show 'scope#step-37-configure-scope-reviewers'`).
+Select reviewers and one shared effort per reviewer selection (`henia show 'review#reviewer-selection'`). With no reviewers selected, return to reviewer configuration (Step 3.7: `henia show 'scope.reference.create#step-37-configure-scope-reviewers'`).
 
 Host-native reviewers check codebase features, terminology, patterns, documentation standards, dependency/API existence, and design depth. External reviewers (via `peer`) check newcomer gaps, term consistency, task coherence, clarity, and self-contained reasoning; they cannot see the codebase and may flag project conventions.
 
@@ -48,7 +48,7 @@ In one assistant message, dispatch every selected reviewer using peer routing (`
 
 1. Extract YAML from every output, falling back to partial YAML, else mark the reviewer failed. For malformed YAML, report the reviewer with a raw snippet and continue.
 2. Merge, aggregate gates and severity, and prioritize per review synthesis (`henia show 'review.reference.synthesis'`); record actual reviewer aliases in `found_by`.
-3. Rank questions in the row order of the ambiguity scan (`henia show 'scope#step-3-validation-human-in-the-loop'`) table.
+3. Rank questions by the ambiguity scan (`henia show 'scope.reference.create#step-3-validation-human-in-the-loop'`).
 
 ### Step 5: Present Review
 
@@ -135,4 +135,4 @@ synthesized_report:
 | `high` | Significant gap | Must fix before proceeding |
 | `medium` | Minor improvement | Can proceed, address later |
 
-Taxonomy areas: ambiguity scan (`henia show 'scope#step-3-validation-human-in-the-loop'`); `design` covers alternatives and complexity analysis.
+Taxonomy areas: ambiguity scan (`henia show 'scope.reference.create#step-3-validation-human-in-the-loop'`); `design` covers alternatives and complexity analysis.
