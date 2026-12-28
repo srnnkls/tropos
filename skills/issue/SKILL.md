@@ -73,13 +73,13 @@ Requires `issue`, `peer`, authenticated `gh`; the review gate also needs `peer r
 
 - Sections: `henia show 'issue.references.template'`.
 - Title: `<Module> — <short summary>`, em-dash (—).
-- Type and parent: [Choosing the type](#choosing-the-type), [Choosing the parent](#choosing-the-parent).
+- Type and parent: `henia show 'issue.references.metadata'`.
 
 ## Workflow
 
-1. Read the `issue.template` providers. Orient per the Global Agent Contract's Tools and context section and match the repo (`henia show 'issue.references.sketches#the-one-rule-match-the-repo'`), including its layering.
+1. Read the `issue.template` providers. Orient and match the repo (`henia show 'issue.references.sketches#the-one-rule-match-the-repo'`), including its layering.
 2. Draft the body and title per the template; sketches per `henia show 'issue.references.sketches'`.
-3. Settle type, parent, and depends-on / blocks per [Issue metadata](#issue-metadata-type-parent-dependencies) before submitting. On update, read existing metadata with `issue verify <n>`; change only what the user asked.
+3. Settle type, parent, and depends-on / blocks per `henia show 'issue.references.metadata'` before submitting. On update, read existing metadata with `issue verify <n>`; change only what the user asked.
 4. Draft into `.tropos/issue/<n>-<type>-<slug>.md` via `issue draft <n> <type> "<title>"`; never `$TMPDIR`. `.tropos/issue/` holds drafts only; if `issue draft` warns it is not git-ignored, add `.tropos/` to the repository's `.gitignore`.
    - Create: `<n>` from `issue next`.
    - Update: save the live body first, `gh issue view <n> --json body -q .body > ".tropos/issue/<n>-<type>-<slug>.orig.md"`; when rewriting, show `diff ".tropos/issue/<n>-<type>-<slug>.orig.md" ".tropos/issue/<n>-<type>-<slug>.md"` before the gate.
@@ -102,46 +102,7 @@ Publish nothing until the ensemble clears the result gate (`henia show 'review.r
 
 ::::
 
-## Issue metadata (type, parent, dependencies)
-
-Set type, parent, and depends-on / blocks (`A depends on B` = `B blocks A`) only on GitHub's native fields via `issue` flags or subcommands, never as body lines or sections. Never hardcode type or node IDs.
-
-### Choosing the type
-
-- Feature — user-facing capability or slice of behavior with value on its own.
-- Task — implementation unit under a parent Feature (or Initiative).
-- Bug / Initiative — only on explicit request.
-
-Unstated type: ask the user with header `"Issue type"`, options `Feature` and `Task`; never infer it from the body.
-
-### Choosing the parent
-
-Features sit under an Initiative or at top level; Tasks under a Feature. The parent is a sub-issue relationship (`addSubIssue` GraphQL mutation).
-
-Unstated parent (never set one the user has not confirmed):
-
-- Task: ask the user, pre-seeded from `gh issue list --state open --search "type:Feature" --json number,title --limit 20`; offer `No parent` only when context suggests a standalone Task.
-- Feature: ask for a parent Initiative; default `No parent` when the repo has no open Initiative.
-
-### Choosing depends-on / blocks
-
-Depends on: this issue cannot start/merge until the referenced one lands. Blocks: the reverse. Set each edge once, in the user's direction.
-
-- User said "depends on #N" / "blocks #N": set it without asking.
-- Sketch references prior or future work: ask the user with questions `"Depends on"` and `"Blocks"`, option `None`, free text allowed. Never derive edges from the body alone.
-- Trivial standalone issues: do not ask.
-
-### Raw mutations
-
-For operations `issue` lacks:
-
-| Mutation | Arguments |
-|---|---|
-| `updateIssueIssueType` | `issueId`, `issueTypeId` (`null` clears the type) |
-| `addSubIssue` / `removeSubIssue` | `issueId` = parent, `subIssueId` = child; `replaceParent: true` moves a child |
-| `addBlockedBy` / `removeBlockedBy` | `issueId` = blocked side, `blockingIssueId` = blocker; `A blocks B` → `issueId` = B; remove when an updated issue's dependencies changed |
-
-### Verifying after submit
+## Verifying after submit
 
 Run `issue verify <number>` and report issue URL, type, parent, depends-on (`blockedBy`), blocks (`blocking`). If a requested relationship did not resolve, stop and ask the user.
 
@@ -153,5 +114,6 @@ Run `issue verify <number>` and report issue URL, type, parent, depends-on (`blo
 :::references
 - `henia show 'issue.operations.pr'` — create a PR from the current branch, optionally linked to an issue.
 - `henia show 'issue.references.template'` — section-by-section template structure.
+- `henia show 'issue.references.metadata'` — type, parent, and dependency rules, and raw mutations.
 - `henia show 'issue.references.sketches'` — patterns and anti-patterns for implementation sketches.
 :::
