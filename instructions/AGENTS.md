@@ -49,7 +49,20 @@ Skills beyond those listed are served by Henia: `henia ls` lists them, and `heni
 
 ## Project slots
 
-A skill owns named slots, `<skill>.<slot>`, by declaring them in frontmatter `henia.slots`, a map from slot to type, and stating each one's coverage in its Slots section. A slot's type composes its providers: `list` keeps every provider, `unique` admits one, and `keyed(list)` or `keyed(unique)` apply that per dotted sub-slot, such as `code.style.python`; an untyped slot is `keyed(list)`. A skill fills slots in `henia.provides`, a map from slot to an offer: empty for the whole skill, `section` for one section, `command`, `text` or `path` for a slot typed `list(command)`, `unique(text)` or `keyed(… (path))`, and an optional `priority`. A skill applies slots with a `:slot[<slot> …]` directive where it uses them, which Henia renders as a `henia slots` preload. A sub-slot provider covers only that part. Providers come from Henia's library. Priorities are `force`, `normal` and `fallback`, after Nix's `mkForce`, plain definitions and `mkDefault`: the project's own skills (`.henia/skills`) imply `normal`, its skill packages `dependency`, and global packages `fallback`; a provider shadows every worse-priority provider of its slot and of its sub-slots. A project provider that keeps the global fallbacks beside it gives its offer the `fallback` priority, and `[slots."<slot>"] disable` in `henia.toml` turns providers off. Project skills take names distinct from global skills and stay complete for collaborators without them.
+A skill declares, fills and applies named slots, `<skill>.<slot>`:
+
+- It owns a slot by declaring it in frontmatter `henia.slots`, a map from slot to type, and stating its coverage in its Slots section.
+- A slot's type composes its providers: `list` keeps every provider, `unique` admits one, and `keyed(list)` or `keyed(unique)` apply that per dotted sub-slot, such as `code.style.python`; an untyped slot is `keyed(list)`.
+- It fills slots in `henia.provides`, a map from slot to an offer: empty for the whole skill, `section` for one section, `command`, `text` or `path` for a slot typed `list(command)`, `unique(text)` or `keyed(… (path))`, and an optional `priority`. A sub-slot provider covers only that part.
+- It applies slots with a `:slot[<slot> …]` directive where it uses them, which Henia renders as a `henia slots` preload.
+
+Providers come from Henia's library and shadow every worse-priority provider of their slot and of its sub-slots:
+
+- Priorities are `force`, `normal` and `fallback`, after Nix's `mkForce`, plain definitions and `mkDefault`: the project's own skills (`.henia/skills`) imply `normal`, its skill packages `dependency`, and global packages `fallback`.
+- A project provider that keeps the global fallbacks beside it gives its offer the `fallback` priority, and `[slots."<slot>"] disable` in `henia.toml` turns providers off.
+- Project skills take names distinct from global skills and stay complete for collaborators without them.
+
+Use them by these rules:
 
 - When a skill's context lists slot providers, read each listed provider before acting with the `henia show` command it names; then the files it links that are material to the task.
 - A provider replaces only what its slot covers; the global skill governs everything else.
