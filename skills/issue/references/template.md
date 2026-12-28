@@ -10,7 +10,7 @@ Per Template (`henia show 'issue#template'`); module is the top-level concern, s
 
 ### `# Goal` (required)
 
-One paragraph: what the issue produces and why. Relationships: Issue metadata (`henia show 'issue#issue-metadata-type-parent-dependencies'`).
+One paragraph: what the issue produces and why. Relationships: Issue metadata (`henia show 'issue.references.metadata'`).
 
 ### `# Context` (optional)
 

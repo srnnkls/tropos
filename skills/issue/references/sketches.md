@@ -1,10 +1,10 @@
 # Implementation sketches — patterns
 
-Applies to code in `# Implementation plan`.
+Use these patterns for code in `# Implementation plan`.
 
 ## The one rule: match the repo
 
-Apply the repository-orientation contract (Global Agent Contract, Tools and context), then mirror naming, error handling, public surfaces, and dependency wiring from the `code.style` providers (code slots: `henia show 'code#slots'`), `CLAUDE.md` / `AGENTS.md`, and neighbouring modules. Use no pattern, stdlib facility, or combinator the codebase does not already use.
+Orient, then mirror naming, error handling, public surfaces, and dependency wiring from the `code.style` providers (code slots: `henia show 'code#slots'`), `CLAUDE.md` / `AGENTS.md`, and neighbouring modules. Use no pattern, stdlib facility, or combinator the codebase does not already use.
 
 ## What a sketch shows
 
