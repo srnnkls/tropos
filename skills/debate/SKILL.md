@@ -18,8 +18,6 @@ henia:
 
 # Start Debate Skill
 
-Moderate with `henia show 'debate.reference'`.
-
 ::::head
 
 ## Workflow
@@ -39,7 +37,7 @@ Ask the user:
 - Purple Team: Synthesis/integration bridge
 :::
 
-Then ask the stance of Red (challenger/skeptic), Blue (defender/advocate), and each selected team. Write all stances to Team Positions.
+Then ask the stance of Red, Blue, and each selected team, offering the defaults of `henia show 'debate.reference#team-perspective-definitions'`. Write all stances to Team Positions.
 
 ### Step 3: Spawn Opening Arguments (Parallel)
 
@@ -48,7 +46,7 @@ Fill `henia show 'debate.templates.team-prompt'` once per team and launch all te
 ### Step 4: Monitor and Moderate
 
 1. Summarize the scratchpad's key points to the user.
-2. Run the checks in reference.md#interventions (`henia show 'debate.reference#interventions'`) and write each failed check's intervention to Moderator Notes.
+2. Run the checks in reference.md#interventions (`henia show 'debate.reference#interventions'`) and write each failed check's intervention to Moderator Notes; fix a stalled debate per `henia show 'debate.reference#common-failure-modes'`.
 3. Ask the user: advance to rebuttals, request a synthesis round, or conclude.
 
 ### Step 5: Rebuttal Round (Sequential)

@@ -1,7 +1,5 @@
 # Start Debate Reference
 
-Scratchpad format: `henia show 'debate.templates.debate-scratchpad'`.
-
 ## Team Perspective Definitions
 
 | Team | Role | Focus | Default stance |
@@ -27,10 +25,10 @@ After each round, write an intervention to Moderator Notes per failed check.
 ```markdown
 ### [MODERATOR] {timestamp}
 
-**Type:** {Stuck|Imbalance|Astray|Shallow|Disconnected}
-**Target:** {Team color or "All"}
-**Issue:** {Brief description of problem}
-**Guidance:** {Specific direction for team(s)}
+- Type: {Stuck|Imbalance|Astray|Shallow|Disconnected}
+- Target: {Team color or "All"}
+- Issue: {Brief description of problem}
+- Guidance: {Specific direction for team(s)}
 ```
 
 ## Common Failure Modes
