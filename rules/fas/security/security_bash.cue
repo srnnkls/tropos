@@ -131,6 +131,36 @@ git_add_all: {
 	}
 }
 
+_gitConfigReader: "--get" | "--get-all" | "--get-regexp" | "--get-urlmatch" | "--get-color" | "--get-colorbool"
+_gitConfigValue:  #"([^\s;&|<>)0-9]|[0-9]+([^0-9<>]|$))"#
+
+// A script written by a heredoc is text to the parser.
+_gitGlobalWriteInText: #"(?m)(^|[;&|(])[ \t]*(\w+=\S*[ \t]+)*git[ \t]+config[ \t]+((set|unset|rename-section|remove-section)[ \t]+--global\b|--global[ \t]+(--(add|unset|unset-all|replace-all|rename-section|remove-section)\b|[^-\s;&|<>]\S*[ \t]+\#(_gitConfigValue)))"#
+
+git_global_config: {
+	when: hook.#PreToolUse & tool.#Bash & {
+		tool_input: command: !~#"\bGIT_CONFIG_GLOBAL="# & (!~#"\bHOME="# | !~#"\bXDG_CONFIG_HOME="#)
+	} & ((bash.#call & {
+		#match: {command: "git", subcommand: "config", flags: list.MatchN(>0, "--global")} & ({
+			flags:           list.MatchN(0, _gitConfigReader)
+			subcommand_args: list.MatchN(0, "get" | "list") & list.MatchN(>1, null | !~"^-")
+		} | {
+			flags: list.MatchN(>0, "--unset" | "--unset-all" | "--remove-section")
+		})
+	}) | {
+		tool_input: command: =~_gitGlobalWriteInText
+	})
+	then: deny: {
+		rule_id: "git-global-config"
+		reason: """
+			Writes the user's real git config.
+			In a test or probe, set GIT_CONFIG_GLOBAL=<file>; with HOME alone, git still follows XDG_CONFIG_HOME.
+			For a change to the user's own config, ask the user.
+			"""
+		severity: "HIGH"
+	}
+}
+
 _gitPathLike: =~#"^\.{1,2}(/|$)|\.[A-Za-z][A-Za-z0-9]{0,7}$"#
 
 git_discard_uncommitted: {
